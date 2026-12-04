@@ -15,40 +15,12 @@
     user-select: none;
     touch-action: none;
   }
-  #watermark {
-    position: fixed;
-    inset: -35%;
-    width: 170%;
-    height: 170%;
-    z-index: 1;
-    pointer-events: none;
-    transform: rotate(-18deg);
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 22px 28px;
-    align-content: center;
-    opacity: 0.11;
-  }
-  .wm-item {
-    font-size: 15px;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    color: rgba(255, 255, 255, 0.85);
-    text-align: center;
-    white-space: nowrap;
-  }
-  .wm-item.love {
-    color: rgba(255, 175, 205, 0.92);
-    letter-spacing: 0.16em;
-  }
   canvas {
     position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
     display: block;
-    z-index: 2;
-    background: transparent;
   }
   #ui {
     position: fixed;
@@ -109,12 +81,42 @@
     white-space: nowrap;
     transition: opacity 0.28s ease, transform 0.28s ease;
   }
+  #wm {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    mix-blend-mode: lighten; /* çiçeklerin arkasında kalmış gibi görünür */
+  }
+  #wm text {
+    font-family: "Snell Roundhand", "Brush Script MT", "Segoe Script", "Lucida Handwriting", Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 19px;
+    fill: #fff;
+    fill-opacity: 0.13;
+    letter-spacing: 0.04em;
+  }
 </style>
 </head>
 <body>
-<div id="watermark" aria-hidden="true"></div>
 <div id="badge">Lily &middot; Point-Lines</div>
 <canvas id="gl"></canvas>
+<svg id="wm" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="wmPat" width="320" height="120" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+      <text x="10"  y="32">for you</text>
+      <text x="130" y="32">i love you</text>
+      <text x="250" y="32">for you</text>
+      <text x="0"   y="92">for you</text>
+      <text x="80"  y="92">i love you</text>
+      <text x="190" y="92">for you</text>
+      <text x="250" y="92">i love you</text>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#wmPat)"/>
+</svg>
 <nav id="ui" aria-label="Flower selector">
   <button class="pill active" data-flower="lily">Lily</button>
   <button class="pill" data-flower="rose">Rose</button>
@@ -127,29 +129,11 @@
 
 <script>
 // ============================================================================
-// 0. BACKGROUND WATERMARK GENERATOR ("for you" & "iloveyou")
-// ============================================================================
-(function populateWatermark() {
-  const wm = document.getElementById('watermark');
-  if (!wm) return;
-  const frag = document.createDocumentFragment();
-  const total = 260;
-  for (let i = 0; i < total; i++) {
-    const span = document.createElement('span');
-    const isLove = i % 2 === 1;
-    span.className = 'wm-item' + (isLove ? ' love' : '');
-    span.textContent = isLove ? 'iloveyou' : 'for you';
-    frag.appendChild(span);
-  }
-  wm.appendChild(frag);
-})();
-
-// ============================================================================
 // 1. WEBGL CONTEXT & DETERMINISTIC MATH UTILITIES
 // ============================================================================
 const TAU = Math.PI * 2;
 const cv = document.getElementById('gl');
-const gl = cv.getContext('webgl', { antialias: true, alpha: true, preserveDrawingBuffer: true });
+const gl = cv.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true });
 
 let _s = 20261110;
 function seedRng(s = 20261110) { _s = s >>> 0; }
@@ -1149,10 +1133,12 @@ void main() {
   float tip = aSF.y;
   vec3 p = aPos;
 
+  // Staggered botanical bloom unfurl: stems rise first, petals & filaments spiral open
   float radial = length(p.xz);
   float heightNorm = clamp((p.y + 2.65) / 4.2, 0.0, 1.0);
   float stagger = clamp(heightNorm * 0.34 + radial * 0.20 + s * 0.16, 0.0, 0.68);
   float b = clamp((uBloom - stagger) / max(0.001, 1.0 - stagger), 0.0, 1.0);
+  // Smooth ease-out-back overshoot so petals unfurl organically
   float inv = 1.0 - b;
   float unfurl = 1.0 - inv * inv * inv * (1.0 - 0.38 * sin(b * 3.14159265));
 
@@ -1257,6 +1243,7 @@ const FLOWER_KEYS = Object.keys(FLOWER_META);
 let currentFlower = 'lily';
 const badgeEl = document.getElementById('badge');
 
+// Bloom transition state machine: 'closing' -> swap -> 'opening' -> 'idle'
 const bloom = {
   phase: 'opening',
   progress: 0.0,
@@ -1298,6 +1285,7 @@ function transitionToFlower(key, dir = 1.0) {
   if (key === currentFlower && bloom.phase === 'idle') return;
   bloom.dir = dir;
   bloom.pendingKey = key;
+  // If already mid-close, keep closing; otherwise fold current flower inward first
   if (bloom.phase !== 'closing') {
     bloom.phase = 'closing';
   }
@@ -1318,10 +1306,12 @@ document.getElementById('ui').addEventListener('click', e => {
   }
 });
 
+// Load initial flower and unfurl on page open
 applyFlowerGeometry('lily');
 bloom.phase = 'opening';
 bloom.progress = 0.0;
 
+// Viewport & Responsive Sizing
 let W, H, DPR;
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -1334,6 +1324,7 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 
+// Mouse, Touch Drag & Pinch-to-Zoom Controls
 const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
 const zoom = { cur: 1.0, target: 1.0 };
 let isDragging = false, lastX = 0, lastY = 0, pinchDist = 0;
@@ -1385,6 +1376,7 @@ addEventListener('wheel', e => {
   zoom.target = clamp(zoom.target * Math.exp(-e.deltaY * 0.0012), 0.55, 2.10);
 }, { passive: false });
 
+// Keyboard Navigation: Arrow Keys, Number Keys & Space Pause
 let paused = false, t = 0, last = performance.now();
 addEventListener('keydown', e => {
   if (e.key === ' ') {
@@ -1408,6 +1400,7 @@ function frameLoop(now) {
   last = now;
   if (!paused) t += dt;
 
+  // Advance bloom transition state machine
   if (bloom.phase === 'closing') {
     bloom.progress = Math.max(0.0, bloom.progress - dt / 0.42);
     if (bloom.progress <= 0.0) {
@@ -1444,7 +1437,7 @@ function frameLoop(now) {
   const baseF = Math.min(meta.camW / meta.spanY, (meta.camW * asp) / meta.spanX);
 
   gl.depthMask(true);
-  gl.clearColor(0, 0, 0, 0);
+  gl.clearColor(0, 0, 0, 1);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
@@ -1460,6 +1453,7 @@ function frameLoop(now) {
   gl.uniform1f(U.uBloom, bloom.progress);
   gl.uniform1f(U.uDir, bloom.dir);
 
+  // 1. Opaque point-cloud pass
   gl.disable(gl.BLEND);
   gl.depthMask(true);
   gl.uniform1f(U.uAlpha, 1.0);
@@ -1467,6 +1461,7 @@ function frameLoop(now) {
   bindBuf(B.pts);
   gl.drawArrays(gl.POINTS, 0, B.pts.n);
 
+  // 2. Blended gossamer background lines, continuous stamen filaments & cilia
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   gl.depthMask(false);
@@ -1476,7 +1471,7 @@ function frameLoop(now) {
     bindBuf(B.conn);
     gl.drawArrays(gl.LINES, 0, B.conn.n);
   }
-
+ 
   if (B.fil.n > 0) {
     gl.uniform1f(U.uAlpha, 0.88);
     gl.uniform1f(U.uBias, 0.002);
