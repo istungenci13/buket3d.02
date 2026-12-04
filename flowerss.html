@@ -1371,4 +1371,129 @@ cv.addEventListener('touchmove', e => {
   if (e.touches.length === 2) {
     const d = Math.hypot(
       e.touches[0].clientX - e.touches[1].clientX,
-      e.touches[0].
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    if (pinchDist > 0) {
+      zoom.target = clamp(zoom.target * (d / pinchDist), 0.55, 2.10);
+    }
+    pinchDist = d;
+  }
+}, { passive: true });
+
+addEventListener('wheel', e => {
+  e.preventDefault();
+  zoom.target = clamp(zoom.target * Math.exp(-e.deltaY * 0.0012), 0.55, 2.10);
+}, { passive: false });
+
+let paused = false, t = 0, last = performance.now();
+addEventListener('keydown', e => {
+  if (e.key === ' ') {
+    paused = !paused;
+    e.preventDefault();
+  } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    stepFlower(1);
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    stepFlower(-1);
+  } else if (e.key >= '1' && e.key <= '7') {
+    const idx = Number(e.key) - 1;
+    const curIdx = FLOWER_KEYS.indexOf(currentFlower);
+    transitionToFlower(FLOWER_KEYS[idx], idx >= curIdx ? 1.0 : -1.0);
+  }
+});
+
+function frameLoop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (!paused) t += dt;
+
+  if (bloom.phase === 'closing') {
+    bloom.progress = Math.max(0.0, bloom.progress - dt / 0.42);
+    if (bloom.progress <= 0.0) {
+      if (bloom.pendingKey) {
+        applyFlowerGeometry(bloom.pendingKey);
+        bloom.pendingKey = null;
+      }
+      bloom.phase = 'opening';
+    }
+  } else if (bloom.phase === 'opening') {
+    bloom.progress = Math.min(1.0, bloom.progress + dt / 1.15);
+    if (bloom.progress >= 1.0) {
+      bloom.phase = 'idle';
+    }
+  }
+
+  mouse.x += (mouse.tx - mouse.x) * 0.06;
+  mouse.y += (mouse.ty - mouse.y) * 0.06;
+  zoom.cur += (zoom.target - zoom.cur) * 0.08;
+
+  const ay = Math.sin(t * 0.23) * 0.10 + mouse.x * 0.32;
+  const ax = Math.sin(t * 0.17 + 1.0) * 0.04 + mouse.y * 0.18;
+  const cy = Math.cos(ay), sy = Math.sin(ay);
+  const cx = Math.cos(ax), sx = Math.sin(ax);
+
+  const R = [
+    cy, sx * sy, -cx * sy,
+    0,  cx,      sx,
+    sy, -sx * cy, cx * cy
+  ];
+
+  const meta = FLOWER_META[currentFlower];
+  const asp = cv.width / cv.height;
+  const baseF = Math.min(meta.camW / meta.spanY, (meta.camW * asp) / meta.spanX);
+
+  gl.depthMask(true);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+
+  gl.uniformMatrix3fv(U.uR, false, R);
+  gl.uniform1f(U.uT, t);
+  gl.uniform1f(U.uAsp, asp);
+  gl.uniform1f(U.uCamW, meta.camW);
+  gl.uniform1f(U.uCamY, meta.camY);
+  gl.uniform1f(U.uF, baseF * zoom.cur);
+  gl.uniform1f(U.uPs, Math.max(1.45, (Math.min(cv.height, cv.width * 1.2) / 900) * 2.25 * Math.sqrt(zoom.cur)));
+  gl.uniform1f(U.uHair, 1.0 + 0.45 * Math.sin(t * 0.55));
+  gl.uniform1f(U.uBloom, bloom.progress);
+  gl.uniform1f(U.uDir, bloom.dir);
+
+  gl.disable(gl.BLEND);
+  gl.depthMask(true);
+  gl.uniform1f(U.uAlpha, 1.0);
+  gl.uniform1f(U.uBias, 0.0);
+  bindBuf(B.pts);
+  gl.drawArrays(gl.POINTS, 0, B.pts.n);
+
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.depthMask(false);
+
+  if (B.conn.n > 0) {
+    gl.uniform1f(U.uAlpha, 0.2);
+    bindBuf(B.conn);
+    gl.drawArrays(gl.LINES, 0, B.conn.n);
+  }
+
+  if (B.fil.n > 0) {
+    gl.uniform1f(U.uAlpha, 0.88);
+    gl.uniform1f(U.uBias, 0.002);
+    bindBuf(B.fil);
+    gl.drawArrays(gl.LINES, 0, B.fil.n);
+  }
+
+  if (B.hair.n > 0) {
+    gl.uniform1f(U.uAlpha, 0.72);
+    gl.uniform1f(U.uBias, 0.004);
+    bindBuf(B.hair);
+    gl.drawArrays(gl.LINES, 0, B.hair.n);
+  }
+
+  requestAnimationFrame(frameLoop);
+}
+requestAnimationFrame(frameLoop);
+</script>
+</body>
+</html>
