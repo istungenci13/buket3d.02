@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Lilium Orientalis 🌷 | Something Beautiful Gets Compiled</title>
+  <meta name="description" content="A procedural 3D Lilium Orientalis blooming simulation.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;1,400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- WebGL 3D Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Atmospheric Glow & Vignette -->
+  <div class="ambient-glow"></div>
+  <div class="vignette-overlay"></div>
+
+  <!-- Falling Petals & Hearts Canvas -->
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- UI Overlay -->
+  <div class="ui-wrapper">
+
+    <!-- Top Aesthetic Header (Matching the Reel) -->
+    <header class="top-header">
+      <div class="reel-caption">
+        <span class="caption-text">Something beautiful gets compiled.</span>
+        <span class="tulip-icon">🌷</span>
+      </div>
+      <div class="scientific-title">
+        <span class="genus">LILIUM ORIENTALIS</span>
+      </div>
+    </header>
+
+    <!-- Top Right Quick Controls -->
+    <div class="top-actions">
+      <button class="glass-pill-btn" id="btn-music" title="Toggle Music">
+        <span class="btn-icon" id="music-icon">🎵</span>
+      </button>
+      <button class="glass-pill-btn" id="btn-rebloom" title="Bloom Again">
+        <span class="btn-icon">🌸</span>
+      </button>
+      <button class="glass-pill-btn" id="btn-theme-toggle" title="Change Color">
+        <span class="btn-icon">🎨</span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Audio Element (with Web Audio Synth Fallback) -->
+  <audio id="bg-audio" loop preload="auto">
+    <source src="music.mp3" type="audio/mp3">
+  </audio>
+
+  <!-- Three.js (r128) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    if (typeof THREE === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
+    }
+  </script>
+
+  <!-- Main 3D Script -->
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+/* ==========================================================================
+   LILIUM ORIENTALIS - PROCEDURAL 3D BOTANICAL VISUALIZER
+   ========================================================================== */
+
+:root {
+  --bg-deep: #05060a;
+  --bg-radial: radial-gradient(circle at 50% 50%, rgba(186, 45, 96, 0.22) 0%, rgba(12, 14, 22, 0.95) 60%, #030407 100%);
+  --gold-accent: #f5d78e;
+  --gold-soft: #d8ba70;
+  --lily-magenta: #e91e63;
+  --lily-blush: #ff7597;
+  --text-main: #f3f4f6;
+  --glass-bg: rgba(18, 20, 30, 0.68);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-cinzel: 'Cinzel', serif;
+  --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--bg-deep);
+  font-family: var(--font-sans);
+  color: var(--text-main);
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* 3D Canvas Container */
+#canvas-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  touch-action: none;
+}
+
+/* 2D Effect Canvas (Petals, hearts) */
+#fx-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Atmospheric Ambient Glows */
+.ambient-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-radial);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.vignette-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, transparent 40%, rgba(0, 0, 0, 0.8) 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Main UI Wrapper */
+.ui-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  padding: max(env(safe-area-inset-top, 20px), 20px) max(env(safe-area-inset-right, 20px), 20px) max(env(safe-area-inset-bottom, 24px), 24px) max(env(safe-area-inset-left, 20px), 20px);
+}
+
+.ui-wrapper > * {
+  pointer-events: auto;
+}
+
+/* ---------------- Top Header (Matching Reel Style) ---------------- */
+.top-header {
+  text-align: center;
+  margin-top: 10px;
+  animation: fadeInDown 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.reel-caption {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--gold-accent);
+  text-shadow: 0 2px 14px rgba(245, 215, 142, 0.45);
+  letter-spacing: 0.03em;
+}
+
+.tulip-icon {
+  font-size: 1.15rem;
+  filter: drop-shadow(0 2px 6px rgba(233, 30, 99, 0.5));
+}
+
+.scientific-title {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.scientific-title .genus {
+  font-family: var(--font-cinzel);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+}
+
+/* ---------------- Top Actions Dock ---------------- */
+.top-actions {
+  position: absolute;
+  top: max(env(safe-area-inset-top, 20px), 20px);
+  right: max(env(safe-area-inset-right, 20px), 20px);
+  display: flex;
+  gap: 8px;
+  z-index: 12;
+}
+
+.glass-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border);
+  color: #fff;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.glass-pill-btn:hover {
+  background: rgba(40, 44, 65, 0.88);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 6px 20px rgba(233, 30, 99, 0.3);
+}
+
+.glass-pill-btn:active {
+  transform: translateY(0);
+}
+
+/* ---------------- Animations ---------------- */
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------------- Mobile Responsive Optimization ---------------- */
+@media (max-width: 600px) {
+  .ui-wrapper {
+    padding: max(env(safe-area-inset-top, 16px), 16px) max(env(safe-area-inset-right, 14px), 14px) max(env(safe-area-inset-bottom, 18px), 18px) max(env(safe-area-inset-left, 14px), 14px);
+  }
+
+  .top-header {
+    margin-top: 6px;
+  }
+  .reel-caption {
+    font-size: clamp(0.95rem, 4.4vw, 1.1rem);
+  }
+  .scientific-title .genus {
+    font-size: 0.68rem;
+    letter-spacing: 0.22em;
+  }
+
+  .top-actions {
+    top: max(env(safe-area-inset-top, 16px), 16px);
+    right: 14px;
+    gap: 6px;
+  }
+  .glass-pill-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 0.85rem;
+  }
+}
