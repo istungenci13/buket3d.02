@@ -1,14 +1,14 @@
 /* ==========================================================================
-   LILIUM ORIENTALIS - PROCEDURAL 3D BOTANICAL VISUALIZER
+   BELLIS PERENNIS - PROCEDURAL 3D DAISY VISUALIZER
    ========================================================================== */
 
 :root {
   --bg-deep: #05060a;
-  --bg-radial: radial-gradient(circle at 50% 50%, rgba(186, 45, 96, 0.22) 0%, rgba(12, 14, 22, 0.95) 60%, #030407 100%);
-  --gold-accent: #f5d78e;
-  --gold-soft: #d8ba70;
-  --lily-magenta: #e91e63;
-  --lily-blush: #ff7597;
+  --bg-radial: radial-gradient(circle at 50% 50%, rgba(255, 204, 64, 0.16) 0%, rgba(255, 250, 235, 0.05) 34%, rgba(12, 14, 22, 0.95) 68%, #030407 100%);
+  --gold-accent: #ffd54f;
+  --gold-soft: #ffe082;
+  --daisy-white: #ffffff;
+  --daisy-amber: #ffb300;
   --text-main: #f3f4f6;
   --glass-bg: rgba(18, 20, 30, 0.68);
   --glass-border: rgba(255, 255, 255, 0.14);
@@ -46,9 +46,14 @@ html, body {
   height: 100%;
   z-index: 1;
   touch-action: none;
+  cursor: grab;
 }
 
-/* 2D Effect Canvas (Petals, hearts) */
+#canvas-container:active {
+  cursor: grabbing;
+}
+
+/* 2D Effect Canvas (White & Yellow Petals, Sparkles) */
 #fx-canvas {
   position: absolute;
   top: 0;
@@ -77,7 +82,7 @@ html, body {
   left: 0;
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle at center, transparent 40%, rgba(0, 0, 0, 0.8) 100%);
+  background: radial-gradient(circle at center, transparent 42%, rgba(0, 0, 0, 0.8) 100%);
   z-index: 2;
   pointer-events: none;
 }
@@ -103,7 +108,7 @@ html, body {
   pointer-events: auto;
 }
 
-/* ---------------- Top Header (Matching Reel Style) ---------------- */
+/* ---------------- Top Header ---------------- */
 .top-header {
   text-align: center;
   margin-top: 10px;
@@ -120,13 +125,13 @@ html, body {
   font-style: italic;
   font-weight: 500;
   color: var(--gold-accent);
-  text-shadow: 0 2px 14px rgba(245, 215, 142, 0.45);
+  text-shadow: 0 2px 14px rgba(255, 213, 79, 0.45);
   letter-spacing: 0.03em;
 }
 
-.tulip-icon {
-  font-size: 1.15rem;
-  filter: drop-shadow(0 2px 6px rgba(233, 30, 99, 0.5));
+.daisy-icon {
+  font-size: 1.18rem;
+  filter: drop-shadow(0 2px 8px rgba(255, 200, 40, 0.55));
 }
 
 .scientific-title {
@@ -141,7 +146,7 @@ html, body {
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.28em;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.65);
   text-transform: uppercase;
 }
 
@@ -174,10 +179,10 @@ html, body {
 }
 
 .glass-pill-btn:hover {
-  background: rgba(40, 44, 65, 0.88);
-  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(45, 42, 28, 0.88);
+  border-color: rgba(255, 213, 79, 0.45);
   transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 6px 20px rgba(233, 30, 99, 0.3);
+  box-shadow: 0 6px 20px rgba(255, 200, 50, 0.28);
 }
 
 .glass-pill-btn:active {
