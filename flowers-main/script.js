@@ -1,20 +1,13 @@
 /**
- * BELLIS PERENNIS - PROCEDURAL 3D DAISY SIMULATION
- *
- * Features:
- * - Procedural 3D Daisy (Bellis Perennis) arrangement centered in viewport.
- * - Synchronized, same-type daisies with crisp white ray petals and domed golden-yellow discs.
- * - Parametric petal geometry with organic opening, breathing, and unfolding animations.
- * - Procedural canvas textures for white/ivory petals with delicate veins and bumpy golden disc florets.
- * - Full 360-degree smooth rotation (auto-spin + drag/touch + zoom).
- * - Ambient living sway, floating golden-white pollen spores, and 2D falling petals/sparkles.
- * - Web Audio music box synthesizer + audio player.
+ * BELLIS PERENNIS - PROCEDURAL 3D DAISY SIMULATION (v2 - TRUE RADIAL DAISY)
+ * - 100% Daisy (Bellis perennis) blooms with prominent domed golden-yellow center disc
+ * - Dense radiating white ray florets arranged in 3 overlapping 3D rings
+ * - Synchronized opening, breathing, petal wave, and 360-degree rotation
  */
 
 (function () {
   'use strict';
 
-  // --- Configuration & Global State ---
   let scene, camera, renderer, clock;
   let flowerGroup, mainStemMesh;
   const daisies = [];
@@ -23,50 +16,50 @@
   let sporeParticles, sporeGeo;
   const SPORE_COUNT = 460;
 
-  // Interaction State (360° free horizontal spin)
+  // 360° Rotation & Camera State
   let isDragging = false;
   let previousMousePosition = { x: 0, y: 0 };
-  let targetRotation = { x: 0.22, y: 0.0 };
-  let currentRotation = { x: 0.22, y: 0.0 };
-  let targetZoom = 14.0;
-  let currentZoom = 14.0;
+  let targetRotation = { x: 0.42, y: 0.0 };
+  let currentRotation = { x: 0.42, y: 0.0 };
+  let targetZoom = 13.5;
+  let currentZoom = 13.5;
   let isAutoRotating = true;
 
-  // Synchronized White & Yellow Daisy Palettes
+  // Synchronized White & Golden-Yellow Palettes
   const DAISY_TONES = {
     classicGold: {
       name: 'Classic Ivory & Gold',
       petalTop: '#ffffff',
-      petalMid: '#fffdf7',
-      petalBase: '#fff3c4',
-      petalShadow: 'rgba(235, 224, 195, 0.35)',
-      veinColor: 'rgba(215, 190, 130, 0.14)',
-      discCenter: '#ffe082',
+      petalMid: '#fffef9',
+      petalBase: '#fff1b8',
+      petalShadow: 'rgba(225, 212, 178, 0.28)',
+      veinColor: 'rgba(210, 185, 120, 0.12)',
+      discCenter: '#ffe57f',
       discMid: '#ffc107',
       discEdge: '#ff8f00',
-      floretDot: '#e65100',
-      floretHighlight: '#fff8e1'
+      floretDot: '#d84315',
+      floretHighlight: '#fffde7'
     },
     sunlitHoney: {
       name: 'Sunlit Honey & Snow',
       petalTop: '#ffffff',
       petalMid: '#fffaf0',
-      petalBase: '#ffe89e',
-      petalShadow: 'rgba(240, 210, 140, 0.32)',
-      veinColor: 'rgba(210, 165, 60, 0.16)',
+      petalBase: '#ffe082',
+      petalShadow: 'rgba(235, 205, 130, 0.26)',
+      veinColor: 'rgba(205, 155, 45, 0.14)',
       discCenter: '#ffd54f',
       discMid: '#ffa000',
-      discEdge: '#ef6c00',
+      discEdge: '#e65100',
       floretDot: '#bf360c',
-      floretHighlight: '#fffde7'
+      floretHighlight: '#ffffff'
     },
     moonlitLemon: {
       name: 'Moonlit White & Lemon',
       petalTop: '#ffffff',
-      petalMid: '#f9fffb',
+      petalMid: '#f8fff9',
       petalBase: '#fff59d',
-      petalShadow: 'rgba(200, 220, 205, 0.28)',
-      veinColor: 'rgba(150, 185, 130, 0.15)',
+      petalShadow: 'rgba(195, 215, 200, 0.25)',
+      veinColor: 'rgba(140, 180, 120, 0.13)',
       discCenter: '#fff59d',
       discMid: '#ffca28',
       discEdge: '#f57f17',
@@ -84,7 +77,7 @@
   let synthStep = 0;
 
   // -------------------------------------------------------------
-  // 1. Procedural Texture Synthesizer (White Petals & Golden Disc)
+  // 1. Procedural Textures (White Ray Petals & Bumpy Golden Disc)
   // -------------------------------------------------------------
   function generateDaisyPetalTexture(toneKey) {
     const tone = DAISY_TONES[toneKey] || DAISY_TONES.classicGold;
@@ -93,15 +86,14 @@
     canvas.height = 1024;
     const ctx = canvas.getContext('2d');
 
-    // Vertical gradient from golden-ivory base (bottom u=0 -> y=1024) to pure white tip (top u=1 -> y=0)
+    // u=0 (base near yellow disc) is at y=1024; u=1 (white rounded tip) is at y=0
     const grad = ctx.createLinearGradient(0, 1024, 0, 0);
     grad.addColorStop(0.0, tone.petalBase);
-    grad.addColorStop(0.28, tone.petalMid);
+    grad.addColorStop(0.22, tone.petalMid);
     grad.addColorStop(1.0, tone.petalTop);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 512, 1024);
 
-    // Subtle lateral shading for rounded petal volume
     const sideGrad = ctx.createLinearGradient(0, 0, 512, 0);
     sideGrad.addColorStop(0.0, tone.petalShadow);
     sideGrad.addColorStop(0.25, 'rgba(255,255,255,0)');
@@ -110,14 +102,13 @@
     ctx.fillStyle = sideGrad;
     ctx.fillRect(0, 0, 512, 1024);
 
-    // Delicate longitudinal veins
     ctx.strokeStyle = tone.veinColor;
-    ctx.lineWidth = 1.5;
-    for (let v = -4; v <= 4; v++) {
+    ctx.lineWidth = 1.4;
+    for (let v = -3; v <= 3; v++) {
       ctx.beginPath();
-      const startX = 256 + v * 18;
-      ctx.moveTo(startX, 1024);
-      ctx.quadraticCurveTo(256 + v * 28, 520, 256 + v * 12, 60);
+      const sx = 256 + v * 20;
+      ctx.moveTo(sx, 1024);
+      ctx.quadraticCurveTo(256 + v * 26, 520, 256 + v * 10, 80);
       ctx.stroke();
     }
 
@@ -127,27 +118,6 @@
     return texture;
   }
 
-  function generatePetalBumpTexture() {
-    const canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 512;
-    const ctx = canvas.getContext('2d');
-
-    ctx.fillStyle = '#808080';
-    ctx.fillRect(0, 0, 256, 512);
-
-    ctx.strokeStyle = '#686868';
-    ctx.lineWidth = 2;
-    for (let i = -3; i <= 3; i++) {
-      ctx.beginPath();
-      ctx.moveTo(128 + i * 14, 512);
-      ctx.lineTo(128 + i * 10, 20);
-      ctx.stroke();
-    }
-
-    return new THREE.CanvasTexture(canvas);
-  }
-
   function generateGoldenDiscTexture(toneKey) {
     const tone = DAISY_TONES[toneKey] || DAISY_TONES.classicGold;
     const canvas = document.createElement('canvas');
@@ -155,33 +125,32 @@
     canvas.height = 512;
     const ctx = canvas.getContext('2d');
 
-    const radGrad = ctx.createRadialGradient(256, 256, 15, 256, 256, 256);
+    const radGrad = ctx.createRadialGradient(256, 256, 10, 256, 256, 256);
     radGrad.addColorStop(0.0, tone.discCenter);
-    radGrad.addColorStop(0.65, tone.discMid);
+    radGrad.addColorStop(0.62, tone.discMid);
     radGrad.addColorStop(1.0, tone.discEdge);
     ctx.fillStyle = radGrad;
     ctx.fillRect(0, 0, 512, 512);
 
-    // Phyllotaxis / spiral golden floret texture
-    const totalFlorets = 360;
+    const totalFlorets = 420;
     const goldenAngle = Math.PI * (3 - Math.sqrt(5));
     for (let i = 1; i <= totalFlorets; i++) {
-      const r = Math.sqrt(i / totalFlorets) * 238;
+      const r = Math.sqrt(i / totalFlorets) * 240;
       const theta = i * goldenAngle;
       const x = 256 + Math.cos(theta) * r;
       const y = 256 + Math.sin(theta) * r;
-      const dotR = 3.2 + (r / 245) * 2.2;
+      const dotR = 3.0 + (r / 245) * 2.2;
 
       ctx.beginPath();
       ctx.arc(x, y, dotR, 0, Math.PI * 2);
       ctx.fillStyle = tone.floretDot;
-      ctx.globalAlpha = 0.45;
+      ctx.globalAlpha = 0.48;
       ctx.fill();
 
       ctx.beginPath();
       ctx.arc(x - dotR * 0.25, y - dotR * 0.25, dotR * 0.55, 0, Math.PI * 2);
       ctx.fillStyle = tone.floretHighlight;
-      ctx.globalAlpha = 0.72;
+      ctx.globalAlpha = 0.78;
       ctx.fill();
     }
     ctx.globalAlpha = 1.0;
@@ -195,10 +164,10 @@
     canvas.height = 256;
     const ctx = canvas.getContext('2d');
 
-    ctx.fillStyle = '#606060';
+    ctx.fillStyle = '#585858';
     ctx.fillRect(0, 0, 256, 256);
 
-    const total = 220;
+    const total = 260;
     const goldenAngle = Math.PI * (3 - Math.sqrt(5));
     for (let i = 1; i <= total; i++) {
       const r = Math.sqrt(i / total) * 118;
@@ -207,7 +176,7 @@
       const y = 128 + Math.sin(theta) * r;
 
       ctx.beginPath();
-      ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+      ctx.arc(x, y, 3.3, 0, Math.PI * 2);
       ctx.fillStyle = '#ffffff';
       ctx.fill();
     }
@@ -216,46 +185,44 @@
   }
 
   // -------------------------------------------------------------
-  // 2. Parametric Daisy Ray Petal Geometry
+  // 2. Daisy Ray Petal Geometry (Extends along +Z from disc edge)
   // -------------------------------------------------------------
-  function createDaisyPetalGeometry(layerIndex, bloom, flutterPhase) {
+  function createDaisyPetalGeometry(ringIndex, bloom, wavePhase) {
     const geo = new THREE.BufferGeometry();
-    const uSegs = 24;
-    const vSegs = 12;
+    const uSegs = 20;
+    const vSegs = 10;
 
     const positions = [];
     const uvs = [];
     const indices = [];
 
-    const length = layerIndex === 0 ? 2.45 : 2.22;
-    const maxW = layerIndex === 0 ? 0.36 : 0.32;
+    // Distinct daisy petal lengths & widths across 3 rings
+    const length = ringIndex === 0 ? 2.15 : ringIndex === 1 ? 1.95 : 1.72;
+    const maxW = ringIndex === 0 ? 0.34 : ringIndex === 1 ? 0.31 : 0.28;
 
-    // bloom = 0 means upright/closed bud-like; bloom = 1 means open daisy petal
-    const openAngle = THREE.MathUtils.lerp(1.38, 0.16, bloom);
-    const curlAmount = THREE.MathUtils.lerp(0.12, 0.42, bloom);
+    // bloom=0: petals folded upward like a closed daisy bud
+    // bloom=1: petals spread outward horizontally/slightly upward like a classic daisy
+    const liftAngle = THREE.MathUtils.lerp(1.35, 0.14 + ringIndex * 0.08, bloom);
+    const tipDrop = THREE.MathUtils.lerp(0.05, 0.24, bloom);
 
     for (let i = 0; i <= uSegs; i++) {
-      const u = i / uSegs;
-      // Narrower near base, fuller toward rounded tip
-      const widthProfile = Math.pow(Math.sin(Math.PI * Math.pow(u, 0.78)), 0.52);
-      const w = maxW * widthProfile + (u === 0 ? 0.04 : 0);
+      const u = i / uSegs; // 0 at base, 1 at rounded tip
+      const widthShape = Math.pow(Math.sin(Math.PI * Math.pow(u, 0.72)), 0.48);
+      const w = maxW * widthShape + (u === 0 ? 0.05 : 0);
 
-      // Radial outward spread & vertical lift
-      const rDist = length * u * Math.cos(openAngle * (1 - 0.35 * u));
-      const yLift = length * u * Math.sin(openAngle) - curlAmount * Math.pow(u, 2.2);
+      // +Z is radially outward from center
+      const zOut = length * u * Math.cos(liftAngle * (1 - 0.25 * u));
+      const yUp = length * u * Math.sin(liftAngle) - tipDrop * Math.pow(u, 2.1);
 
-      // Subtle synchronized animation wave along petal
-      const animWave = Math.sin(flutterPhase + u * 3.2) * 0.045 * u * bloom;
+      // Synchronized gentle ripple
+      const ripple = Math.sin(wavePhase + u * 2.8) * 0.035 * u * bloom;
 
       for (let j = 0; j <= vSegs; j++) {
-        const vNorm = (j / vSegs) * 2 - 1; // -1 .. +1 across width
+        const vNorm = (j / vSegs) * 2 - 1; // -1 .. +1
         const xPos = vNorm * w;
+        const archY = -0.03 * (1 - vNorm * vNorm) * Math.sin(Math.PI * u);
 
-        // Slight trough/cupping across width
-        const cupY = -0.045 * (1 - vNorm * vNorm) * Math.sin(Math.PI * u);
-        const cupZ = 0.03 * (vNorm * vNorm) * Math.sin(Math.PI * u);
-
-        positions.push(xPos, yLift + cupY + animWave, rDist + cupZ);
+        positions.push(xPos, yUp + archY + ripple, zOut);
         uvs.push((vNorm + 1) * 0.5, 1 - u);
       }
     }
@@ -281,20 +248,17 @@
   }
 
   // -------------------------------------------------------------
-  // 3. Complete Synchronized Bellis Perennis Daisy Builder
+  // 3. Complete Daisy Flower Builder (360° Radial White + Yellow)
   // -------------------------------------------------------------
   function buildDaisyFlower(toneKey) {
     const daisyRoot = new THREE.Group();
     const petalTexture = generateDaisyPetalTexture(toneKey);
-    const bumpTexture = generatePetalBumpTexture();
     const discTexture = generateGoldenDiscTexture(toneKey);
     const discBump = generateDiscBumpTexture();
 
     const petalMat = new THREE.MeshStandardMaterial({
       map: petalTexture,
-      bumpMap: bumpTexture,
-      bumpScale: 0.025,
-      roughness: 0.36,
+      roughness: 0.34,
       metalness: 0.02,
       side: THREE.DoubleSide
     });
@@ -302,67 +266,22 @@
     const discMat = new THREE.MeshStandardMaterial({
       map: discTexture,
       bumpMap: discBump,
-      bumpScale: 0.06,
-      roughness: 0.58,
+      bumpScale: 0.07,
+      roughness: 0.55,
       metalness: 0.05
     });
 
     const petalEntries = [];
 
-    // Two staggered concentric rings of crisp white petals (20 outer + 18 inner)
-    const ringConfigs = [
-      { count: 20, layer: 0, yOffset: 0.0, radiusStart: 0.68, phaseOffset: 0.0 },
-      { count: 18, layer: 1, yOffset: 0.055, radiusStart: 0.64, phaseOffset: 0.4 }
+    // 3 concentric rings of crisp white petals around the golden center
+    const rings = [
+      { count: 22, ringIndex: 0, radius: 0.66, yOff: 0.0, rotOffset: 0.0 },
+      { count: 20, ringIndex: 1, radius: 0.62, yOff: 0.05, rotOffset: 0.16 },
+      { count: 16, ringIndex: 2, radius: 0.56, yOff: 0.1, rotOffset: 0.32 }
     ];
 
-    ringConfigs.forEach(ring => {
+    rings.forEach(ring => {
       for (let i = 0; i < ring.count; i++) {
-        const angle = (i / ring.count) * Math.PI * 2 + ring.phaseOffset;
-        const geo = createDaisyPetalGeometry(ring.layer, 1.0, 0);
+        const angle = (i / ring.count) * Math.PI * 2 + ring.rotOffset;
+        const geo = createDaisyPetalGeometry(ring.ringIndex, 1.0, 0);
         const mesh = new THREE.Mesh(geo, petalMat);
-
-        const pivot = new THREE.Group();
-        pivot.rotation.y = angle;
-        pivot.position.set(
-          Math.cos(angle) * ring.radiusStart * 0.12,
-          ring.yOffset,
-          Math.sin(angle) * ring.radiusStart * 0.12
-        );
-
-        pivot.add(mesh);
-        daisyRoot.add(pivot);
-
-        petalEntries.push({
-          mesh,
-          pivot,
-          layer: ring.layer,
-          index: i,
-          baseAngle: angle
-        });
-      }
-    });
-
-    // Domed Golden-Yellow Center Disc
-    const discGeo = new THREE.SphereGeometry(0.82, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.52);
-    discGeo.scale(1.0, 0.52, 1.0);
-    const discMesh = new THREE.Mesh(discGeo, discMat);
-    discMesh.position.y = 0.05;
-    daisyRoot.add(discMesh);
-
-    // Green Receptacle / Calyx underneath
-    const calyxGeo = new THREE.ConeGeometry(0.86, 0.36, 24);
-    const calyxMat = new THREE.MeshStandardMaterial({
-      color: 0x366920,
-      roughness: 0.45,
-      metalness: 0.02
-    });
-    const calyxMesh = new THREE.Mesh(calyxGeo, calyxMat);
-    calyxMesh.rotation.x = Math.PI;
-    calyxMesh.position.y = -0.14;
-    daisyRoot.add(calyxMesh);
-
-    return {
-      group: daisyRoot,
-      discMesh: discMesh,
-      petalEntries: petalEntries,
-      petal
