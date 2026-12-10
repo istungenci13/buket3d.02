@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Good Morning — Rose-Tinted Lotus Lake</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #f9d5dc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #scene {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: pointer;
+    }
+
+    /* Subtle top-right chill controls */
+    .controls {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      display: flex;
+      gap: 8px;
+      z-index: 20;
+      opacity: 0.68;
+      transition: opacity 0.4s ease;
+    }
+
+    .controls:hover,
+    .controls:focus-within {
+      opacity: 1;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(255, 245, 248, 0.38);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #6b3b4c;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(145, 76, 102, 0.08);
+      transition: background 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 248, 250, 0.65);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(145, 76, 102, 0.14);
+    }
+
+    .ctrl-btn:active {
+      transform: translateY(0);
+    }
+
+    .ctrl-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .ctrl-btn.active {
+      background: rgba(255, 224, 234, 0.72);
+      border-color: rgba(224, 114, 150, 0.55);
+      color: #5b283a;
+    }
+
+    /* Bottom poetic greeting */
+    .greeting-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: clamp(22px, 5.2vh, 52px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+      padding: 0 16px;
+    }
+
+    .greeting {
+      font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      font-weight: 300;
+      font-style: italic;
+      font-size: clamp(2.1rem, 5.4vw, 3.85rem);
+      letter-spacing: 0.22em;
+      color: rgba(255, 250, 248, 0.96);
+      text-shadow:
+        0 2px 18px rgba(140, 62, 88, 0.34),
+        0 0 36px rgba(255, 214, 224, 0.65),
+        0 1px 2px rgba(110, 48, 70, 0.28);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 2.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 2.2s cubic-bezier(0.22, 1, 0.36, 1);
+      padding-left: 0.22em; /* optical center for letter-spacing */
+    }
+
+    .greeting.visible {
+      opacity: 1;
+      transform: translateY(0);
+      animation: softBreathe 7s ease-in-out 2.2s infinite;
+    }
+
+    @keyframes softBreathe {
+      0%, 100% {
+        opacity: 0.94;
+        text-shadow:
+          0 2px 18px rgba(140, 62, 88, 0.32),
+          0 0 32px rgba(255, 214, 224, 0.58),
+          0 1px 2px rgba(110, 48, 70, 0.26);
+      }
+      50% {
+        opacity: 1;
+        text-shadow:
+          0 2px 22px rgba(140, 62, 88, 0.38),
+          0 0 46px rgba(255, 234, 200, 0.82),
+          0 1px 2px rgba(110, 48, 70, 0.26);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .controls {
+        top: 12px;
+        right: 12px;
+        gap: 6px;
+      }
+      .ctrl-btn {
+        padding: 7px 11px;
+        font-size: 11px;
+      }
+      .greeting {
+        letter-spacing: 0.16em;
+        padding-left: 0.16em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene" aria-label="Güneşli toz pembe gölde açan pembe lotus çiçeği animasyonu"></canvas>
+
+  <div class="controls" aria-label="Sahne kontrolleri">
+    <button id="replayBtn" class="ctrl-btn" type="button" title="Lotus açılışını yeniden izle">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+        <path d="M3 3v5h5" />
+      </svg>
+      <span>Yeniden Aç</span>
+    </button>
+    <button id="soundBtn" class="ctrl-btn" type="button" title="Sakin sabah ambiyans sesi">
+      <svg id="soundIconOff" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z" />
+        <line x1="23" y1="9" x2="17" y2="15" />
+        <line x1="17" y1="9" x2="23" y2="15" />
+      </svg>
+      <svg id="soundIconOn" viewBox="0 0 24 24" style="display:none" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+      </svg>
+      <span id="soundLabel">Ses</span>
+    </button>
+  </div>
+
+  <div class="greeting-wrap">
+    <div id="greeting" class="greeting">goodmorning</div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d');
+      const greetingEl = document.getElementById('greeting');
+      const replayBtn = document.getElementById('replayBtn');
+      const soundBtn = document.getElementById('soundBtn');
+      const soundIconOff = document.getElementById('soundIconOff');
+      const soundIconOn = document.getElementById('soundIconOn');
+      const soundLabel = document.getElementById('soundLabel');
+
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Animation timing state
+      let bloomStartTime = performance.now() + 450;
+      const BLOOM_DURATION = 7800; // 7.8s graceful, unhurried blooming
+      let greetingShown = false;
+
+      // Water ripples (both ambient around lotus & user clicks)
+      const ripples = [];
+      let lastAmbientRipple = 0;
+
+      // Drifting sunlit rose-gold pollen / light motes
+      const motes = [];
+      const MOTE_COUNT = 46;
+
+      // Drifting soft pastel clouds
+      const clouds = [
+        { x: 0.14, y: 0.13, rx: 0.18, ry: 0.035, speed: 0.0022, alpha: 0.42 },
+        { x: 0.48, y: 0.09, rx: 0.22, ry: 0.032, speed: 0.0016, alpha: 0.34 },
+        { x: 0.80, y: 0.16, rx: 0.16, ry: 0.028, speed: 0.0026, alpha: 0.38 },
+        { x: 0.30, y: 0.22, rx: 0.14, ry: 0.022, speed: 0.0019, alpha: 0.28 },
+        { x: 0.72, y: 0.25, rx: 0.19, ry: 0.024, speed: 0.0014, alpha: 0.26 }
+      ];
+
+      // Floating soft petals / dewdrops data
+      function initMotes() {
+        motes.length = 0;
+        for (let i = 0; i < MOTE_COUNT; i++) {
+          motes.push({
+            x: Math.random(),
+            y: Math.random() * 0.88,
+            r: 1.1 + Math.random() * 2.6,
+            vx: (Math.random() - 0.35) * 0.006,
+            vy: -0.004 - Math.random() * 0.008,
+            phase: Math.random() * Math.PI * 2,
+            twinkleSpeed: 0.8 + Math.random() * 1.6,
+            warmth: Math.random() // 0 = blush pink, 1 = sunlit gold
+          });
+        }
+      }
+
+      // Utility easing functions
+      function clamp(v, min, max) {
+        return v < min ? min : v > max ? max : v;
+      }
+
+      function easeOutCubic(t) {
+        const u = 1 - clamp(t, 0, 1);
+        return 1 - u * u * u;
+      }
+
+      function easeInOutSine(t) {
+        const c = clamp(t, 0, 1);
+        return -(Math.cos(Math.PI * c) - 1) / 2;
+      }
+
+      function subProgress(globalT, start, end) {
+        return clamp((globalT - start) / (end - start), 0, 1);
+      }
+
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      initMotes();
+
+      // Web Audio chill morning soundscape (synthesized warm pad + soft chime)
+      let audioCtx = null;
+      let soundOn = false;
+      let masterGain = null;
+      let chimeTimer = null;
+
+      function startSoundscape() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+          masterGain.connect(audioCtx.destination);
+
+          // Warm rose-tinted major-7th ambient drone (Fmaj9)
+          const freqs = [174.61, 220.0, 261.63, 329.63, 392.0];
+          freqs.forEach((f, idx) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            const filter = audioCtx.createBiquadFilter();
+            osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+            osc.frequency.value = f;
+            osc.detune.value = (idx - 2) * 3.5;
+            filter.type = 'lowpass';
+            filter.frequency.value = 620;
+            g.gain.value = idx === 0 ? 0.045 : 0.022;
+            osc.connect(filter);
+            filter.connect(g);
+            g.connect(masterGain);
+            osc.start();
+          });
+        }
+
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        masterGain.gain.exponentialRampToValueAtTime(0.45, audioCtx.currentTime + 1.4);
+
+        // Soft pentatonic water-drop chimes every few seconds
+        const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+        function playChime() {
+          if (!soundOn || !audioCtx) return;
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = pentatonic[Math.floor(Math.random() * pentatonic.length)];
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.exponentialRampToValueAtTime(0.045, now + 0.08);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 3.4);
+          chimeTimer = window.setTimeout(playChime, 2600 + Math.random() * 3400);
+        }
+        if (chimeTimer) window.clearTimeout(chimeTimer);
+        chimeTimer = window.setTimeout(playChime, 900);
+      }
+
+      function stopSoundscape() {
+        if (chimeTimer) {
+          window.clearTimeout(chimeTimer);
+          chimeTimer = null;
+        }
+        if (audioCtx && masterGain) {
+          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          masterGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.7);
+        }
+      }
+
+      soundBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        soundOn = !soundOn;
+        soundBtn.classList.toggle('active', soundOn);
+        soundIconOff.style.display = soundOn ? 'none' : 'block';
+        soundIconOn.style.display = soundOn ? 'block' : 'none';
+        soundLabel.textContent = soundOn ? 'Açık' : 'Ses';
+        if (soundOn) {
+          startSoundscape();
+        } else {
+          stopSoundscape();
+        }
+      });
+
+      function triggerReplay() {
+        bloomStartTime = performance.now() + 200;
+        greetingEl.classList.remove('visible');
+        greetingShown = false;
+        const horizonY = H * 0.43;
+        const lotusY = horizonY + (H - horizonY) * 0.46;
+        addRipple(W * 0.5, lotusY + 8, 1.15);
+      }
+
+      replayBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        triggerReplay();
+      });
+
+      function addRipple(x, y, strength) {
+        ripples.push({
+          x: x,
+          y: y,
+          radius: 8,
+          maxRadius: (70 + Math.random() * 55) * (strength || 1),
+          alpha: 0.42 * (strength || 1),
+          speed: 0.48 + Math.random() * 0.22
+        });
+      }
+
+      canvas.addEventListener('click', function (e) {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const horizonY = H * 0.43;
+        const lotusX = W * 0.5;
+        const lotusY = horizonY + (H - horizonY) * 0.45;
+        const scale = Math.min(W, H) / 760;
+
+        // If user clicks near the lotus, replay bloom & emit sparkle ripple
+        const dx = x - lotusX;
+        const dy = y - (lotusY - 38 * scale);
+        if (Math.hypot(dx, dy) < 95 * scale) {
+          triggerReplay();
+          return;
+        }
+
+        // Otherwise create a calm ripple on the lake
+        if (y > horizonY) {
+          addRipple(x, y, 1.0);
+        }
+      });
+
+      // ============================================================
+      // SCENE RENDERING HELPERS
+      // ============================================================
+
+      function drawSkyAndSun(horizonY, timeSec) {
+        // Rose-tinted "toz pembe" sunny morning sky gradient
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+        skyGrad.addColorStop(0.0, '#f4bcc8');   // soft dusty rose zenith
+        skyGrad.addColorStop(0.32, '#fbd3dc');  // dreamy blush pink
+        skyGrad.addColorStop(0.64, '#ffe5e0');  // warm peach-rose mist
+        skyGrad.addColorStop(0.88, '#fff0d6');  // sunlit apricot cream
+        skyGrad.addColorStop(1.0, '#ffe4be');   // golden-pink horizon glow
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, horizonY + 2);
+
+        const sunX = W * 0.5;
+        const sunY = horizonY - Math.min(W, H) * 0.14;
+        const sunR = Math.min(W, H) * 0.068;
+
+        // Wide rose-gold atmospheric bloom around sun
+        const wideHalo = ctx.createRadialGradient(sunX, sunY, sunR * 0.2, sunX, sunY, Math.max(W, H) * 0.55);
+        wideHalo.addColorStop(0.0, 'rgba(255, 251, 236, 0.92)');
+        wideHalo.addColorStop(0.14, 'rgba(255, 234, 206, 0.62)');
+        wideHalo.addColorStop(0.36, 'rgba(255, 206, 218, 0.28)');
+        wideHalo.addColorStop(0.7, 'rgba(248, 192, 210, 0.08)');
+        wideHalo.addColorStop(1.0, 'rgba(248, 192, 210, 0)');
+        ctx.fillStyle = wideHalo;
+        ctx.fillRect(0, 0, W, horizonY + 2);
+
+        // Soft warm sunbeams fanning gently through the morning mist
+        ctx.save();
+        ctx.translate(sunX, sunY);
+        const rayCount = 9;
+        for (let i = 0; i < rayCount; i++) {
+          const baseAngle = -Math.PI + (i / (rayCount - 1)) * Math.PI;
+          const sway = Math.sin(timeSec * 0.25 + i * 1.3) * 0.03;
+          const angle = baseAngle + sway;
+          const rayLen = Math.max(W, H) * 0.52;
+          const raySpread = 0.065 + (i % 3) * 0.025;
+          const rayAlpha = 0.055 + 0.03 * Math.sin(timeSec * 0.5 + i);
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(angle - raySpread) * rayLen, Math.sin(angle - raySpread) * rayLen);
+          ctx.lineTo(Math.cos(angle + raySpread) * rayLen, Math.sin(angle + raySpread) * rayLen);
+          ctx.closePath();
+
+          const rg = ctx.createRadialGradient(0, 0, sunR * 0.5, 0, 0, rayLen);
+          rg.addColorStop(0, `rgba(255, 248, 228, ${rayAlpha * 1.4})`);
+          rg.addColorStop(0.6, `rgba(255, 224, 218, ${rayAlpha * 0.5})`);
+          rg.addColorStop(1, 'rgba(255, 220, 225, 0)');
+          ctx.fillStyle = rg;
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Crisp luminous sun disc
+        const discGrad = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunR * 1.65);
+        discGrad.addColorStop(0.0, 'rgba(255, 255, 250, 1)');
+        discGrad.addColorStop(0.45, 'rgba(255, 249, 232, 0.95)');
+        discGrad.addColorStop(0.72, 'rgba(255, 232, 202, 0.45)');
+        discGrad.addColorStop(1.0, 'rgba(255, 215, 215, 0)');
+        ctx.fillStyle = discGrad;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, sunR * 1.65, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Dreamy pastel drifting clouds
+        clouds.forEach((c) => {
+          const cx = ((c.x + timeSec * c.speed) % 1.36 - 0.18) * W;
+          const cy = c.y * horizonY * 2.1;
+          const rx = c.rx * W;
+          const ry = c.ry * H;
+
+          const cg = ctx.createRadialGradient(cx, cy, ry * 0.15, cx, cy, rx);
+          cg.addColorStop(0.0, `rgba(255, 246, 246, ${c.alpha})`);
+          cg.addColorStop(0.55, `rgba(255, 224, 232, ${c.alpha * 0.55})`);
+          cg.addColorStop(1.0, 'rgba(255, 212, 224, 0)');
+          ctx.fillStyle = cg;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(1, ry / rx);
+          ctx.beginPath();
+          ctx.arc(0, 0, rx, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // Distant misty pastel hills (serene, soft silhouette)
+        drawDistantHills(horizonY);
+      }
+
+      function drawDistantHills(horizonY) {
+        // Far lavender-rose ridge
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY);
+        for (let x = 0; x <= W; x += 12) {
+          const nx = x / W;
+          const h =
+            Math.sin(nx * Math.PI * 2.1 + 0.4) * 18 +
+            Math.sin(nx * Math.PI * 4.5 + 1.8) * 9 +
+            24;
+          ctx.lineTo(x, horizonY - h * (H / 800));
+        }
+        ctx.lineTo(W, horizonY);
+        ctx.closePath();
+        const farGrad = ctx.createLinearGradient(0, horizonY - 50, 0, horizonY);
+        farGrad.addColorStop(0, 'rgba(232, 182, 198, 0.48)');
+        farGrad.addColorStop(1, 'rgba(250, 218, 220, 0.25)');
+        ctx.fillStyle = farGrad;
+        ctx.fill();
+
+        // Closer warm dusty-rose shoreline hills (dipping near center for open sun view)
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY);
+        for (let x = 0; x <= W; x += 10) {
+          const nx = x / W;
+          const valley = Math.pow(Math.abs(nx - 0.5) * 2, 1.35);
+          const h =
+            (10 + valley * 28) +
+            Math.sin(nx * Math.PI * 3.4 + 0.7) * 7 +
+            Math.cos(nx * Math.PI * 6.2) * 3.5;
+          ctx.lineTo(x, horizonY - h * (H / 820));
+        }
+        ctx.lineTo(W, horizonY);
+        ctx.closePath();
+        const nearGrad = ctx.createLinearGradient(0, horizonY - 40, 0, horizonY);
+        nearGrad.addColorStop(0, 'rgba(214, 160, 178, 0.52)');
+        nearGrad.addColorStop(1, 'rgba(244, 206, 210, 0.35)');
+        ctx.fillStyle = nearGrad;
+        ctx.fill();
+      }
+
+      function drawGlassyLake(horizonY, timeSec) {
+        const lakeH = H - horizonY;
+
+        // Süt liman (mirror-calm) lake base reflection gradient
+        const lakeGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+        lakeGrad.addColorStop(0.0, '#ffe3c4');   // golden horizon mirror
+        lakeGrad.addColorStop(0.16, '#fbd4dc');  // blush peach reflection
+        lakeGrad.addColorStop(0.45, '#ebc0cf');  // soft rose-tinted water
+        lakeGrad.addColorStop(0.78, '#d4a6ba');  // tranquil dusty rose-lilac depth
+        lakeGrad.addColorStop(1.0, '#be8fa8');   // deeper serene rose-mauve foreground
+        ctx.fillStyle = lakeGrad;
+        ctx.fillRect(0, horizonY, W, lakeH);
+
+        // Soft mirrored hill silhouette on the glassy water
+        ctx.save();
+        ctx.globalAlpha = 0.22;
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY);
+        for (let x = 0; x <= W; x += 12) {
+          const nx = x / W;
+          const valley = Math.pow(Math.abs(nx - 0.5) * 2, 1.35);
+          const h = (10 + valley * 28) + Math.sin(nx * Math.PI * 3.4 + 0.7) * 7;
+          ctx.lineTo(x, horizonY + h * (H / 900) * 0.85);
+        }
+        ctx.lineTo(W, horizonY);
+        ctx.closePath();
+        ctx.fillStyle = '#c88fa6';
+        ctx.fill();
+        ctx.restore();
+
+        // Warm shimmering sun-path on the calm lake
+        const sunX = W * 0.5;
+        const pathGrad = ctx.createRadialGradient(sunX, horizonY + lakeH * 0.08, 10, sunX, horizonY + lakeH * 0.26, W * 0.42);
+        pathGrad.addColorStop(0.0, 'rgba(255, 250, 232, 0.72)');
+        pathGrad.addColorStop(0.35, 'rgba(255, 230, 212, 0.34)');
+        pathGrad.addColorStop(0.75, 'rgba(255, 208, 220, 0.10)');
+        pathGrad.addColorStop(1.0, 'rgba(255, 208, 220, 0)');
+        ctx.fillStyle = pathGrad;
+        ctx.fillRect(0, horizonY, W, lakeH);
+
+        // Delicate glassy horizontal light shimmers (ultra-still water micro-glints)
+        ctx.save();
+        const shimmerBands = 24;
+        for (let i = 0; i < shimmerBands; i++) {
+          const frac = Math.pow(i / shimmerBands, 1.55);
+          const sy = horizonY + 4 + frac * lakeH * 0.72;
+          const spread = (18 + frac * W * 0.16) * (0.85 + 0.2 * Math.sin(timeSec * 0.7 + i * 1.9));
+          const offsetX = Math.sin(timeSec * 0.45 + i * 2.3) * (6 + frac * 14);
+          const alpha = (1 - frac * 0.82) * (0.18 + 0.12 * Math.sin(timeSec * 1.1 + i * 1.4));
+          const thickness = 1.2 + frac * 2.4;
+
+          const sg = ctx.createLinearGradient(sunX + offsetX - spread, sy, sunX + offsetX + spread, sy);
+          sg.addColorStop(0, 'rgba(255, 250, 240, 0)');
+          sg.addColorStop(0.5, `rgba(255, 252, 238, ${alpha})`);
+          sg.addColorStop(1, 'rgba(255, 250, 240, 0)');
+          ctx.fillStyle = sg;
+          ctx.fillRect(sunX + offsetX - spread, sy, spread * 2, thickness);
+        }
+        ctx.restore();
+
+        // Soft dreamy morning mist right along the horizon seam
+        const mistGrad = ctx.createLinearGradient(0, horizonY - 24, 0, horizonY + 26);
+        mistGrad.addColorStop(0, 'rgba(255, 240, 232, 0)');
+        mistGrad.addColorStop(0.5, 'rgba(255, 242, 234, 0.58)');
+        mistGrad.addColorStop(1, 'rgba(255, 236, 234, 0)');
+        ctx.fillStyle = mistGrad;
+        ctx.fillRect(0, horizonY - 24, W, 50);
+      }
+
+      function drawWaterRipples(now, lotusX, lotusY, scale) {
+        // Periodic ultra-gentle ambient ripple from the floating lotus
+        if (now - lastAmbientRipple > 3600) {
+          lastAmbientRipple = now;
+          ripples.push({
+            x: lotusX,
+            y: lotusY + 8 * scale,
+            radius: 42 * scale,
+            maxRadius: 195 * scale,
+            alpha: 0.24,
+            speed: 0.32
+          });
+        }
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.radius += rp.speed;
+          const progress = rp.radius / rp.maxRadius;
+          if (progress >= 1) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          const currentAlpha = rp.alpha * (1 - progress) * (1 - progress);
+          ctx.save();
+          ctx.translate(rp.x, rp.y);
+          ctx.scale(1, 0.34); // perspective foreshortening on lake
+          ctx.beginPath();
+          ctx.arc(0, 0, rp.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 244, 242, ${currentAlpha})`;
+          ctx.lineWidth = 1.6 * (1 - progress * 0.5);
+          ctx.stroke();
+
+          // Secondary subtle inner ring
+          if (rp.radius > 16) {
+            ctx.beginPath();
+            ctx.arc(0, 0, rp.radius * 0.82, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(255, 220, 228, ${currentAlpha * 0.55})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      // ============================================================
+      // DETAILED GREEN LILY PADS (LOTUS LEAVES)
+      // ============================================================
+
+      function drawLilyPad(cx, cy, rx, ry, notchAngle, shade, timeSec, phaseOffset, hasDew) {
+        const bob = Math.sin(timeSec * 0.9 + phaseOffset) * 1.8;
+        const y = cy + bob;
+
+        ctx.save();
+        ctx.translate(cx, y);
+
+        // Soft cast shadow on the glassy lake
+        ctx.save();
+        ctx.translate(0, 6);
+        ctx.scale(1, ry / rx);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, rx * 1.02, notchAngle + 0.22, notchAngle + Math.PI * 2 - 0.22);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(105, 58, 82, 0.20)';
+        ctx.fill();
+        ctx.restore();
+
+        // Main leaf body (perspective-foreshortened circle with classic lotus-pad V-notch)
+        ctx.save();
+        ctx.scale(1, ry / rx);
+
+        const notchHalf = 0.21;
+        const startA = notchAngle + notchHalf;
+        const endA = notchAngle + Math.PI * 2 - notchHalf;
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        // Slightly organic scalloped perimeter
+        const steps = 48;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const a = startA + t * (endA - startA);
+          const wave = 1 + 0.022 * Math.sin(a * 7 + phaseOffset) + 0.014 * Math.cos(a * 11);
+          const px = Math.cos(a) * rx * wave;
+          const py = Math.sin(a) * rx * wave;
+          ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+
+        // Lush sunlit botanical green gradient
+        const leafGrad = ctx.createRadialGradient(-rx * 0.18, -rx * 0.22, rx * 0.05, 0, 0, rx * 1.05);
+        if (shade === 'bright') {
+          leafGrad.addColorStop(0.0, '#96d9a7');
+          leafGrad.addColorStop(0.35, '#5cb87d');
+          leafGrad.addColorStop(0.78, '#3a8c5c');
+          leafGrad.addColorStop(1.0, '#2a6b47');
+        } else if (shade === 'mid') {
+          leafGrad.addColorStop(0.0, '#7ec994');
+          leafGrad.addColorStop(0.4, '#4a9e6a');
+          leafGrad.addColorStop(0.82, '#2f784f');
+          leafGrad.addColorStop(1.0, '#235c3d');
+        } else {
+          leafGrad.addColorStop(0.0, '#6bb886');
+          leafGrad.addColorStop(0.42, '#3d8b5d');
+          leafGrad.addColorStop(0.85, '#276744');
+          leafGrad.addColorStop(1.0, '#1d4f34');
+        }
+        ctx.fillStyle = leafGrad;
+        ctx.fill();
+
+        // Subtle warm rose-gold sunlit rim highlight
+        ctx.strokeStyle = 'rgba(235, 248, 224, 0.36)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Radial botanical leaf veins
+        const veinCount = 13;
+        ctx.strokeStyle = 'rgba(182, 236, 188, 0.34)';
+        ctx.lineWidth = 1.15;
+        for (let v = 0; v < veinCount; v++) {
+          const frac = (v + 0.5) / veinCount;
+          const va = startA + frac * (endA - startA);
+          const vLen = rx * 0.88;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          const cpx = Math.cos(va + 0.08) * vLen * 0.55;
+          const cpy = Math.sin(va + 0.08) * vLen * 0.55;
+          const ex = Math.cos(va) * vLen;
+          const ey = Math.sin(va) * vLen;
+          ctx.quadraticCurveTo(cpx, cpy, ex, ey);
+          ctx.stroke();
+
+          // Tiny forked sub-vein near the edge
+          ctx.beginPath();
+          ctx.moveTo(ex * 0.72, ey * 0.72);
+          ctx.lineTo(Math.cos(va + 0.14) * vLen * 0.94, Math.sin(va + 0.14) * vLen * 0.94);
+          ctx.stroke();
+        }
+
+        // Center stem dimple
+        ctx.beginPath();
+        ctx.arc(0, 0, rx * 0.06, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(218, 245, 200, 0.55)';
+        ctx.fill();
+
+        // Glistening morning dewdrops on selected pads
+        if (hasDew) {
+          const drops = [
+            { x: rx * 0.36, y: rx * 0.18, r: rx * 0.048 },
+            { x: -rx * 0.28, y: rx * 0.32, r: rx * 0.036 },
+            { x: rx * 0.14, y: -rx * 0.38, r: rx * 0.032 }
+          ];
+          drops.forEach((d) => {
+            ctx.beginPath();
+            ctx.arc(d.x, d.y + 1.5, d.r * 1.1, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(20, 62, 40, 0.28)';
+            ctx.fill();
+
+            const dg = ctx.createRadialGradient(d.x - d.r * 0.3, d.y - d.r * 0.3, d.r * 0.1, d.x, d.y, d.r);
+            dg.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+            dg.addColorStop(0.55, 'rgba(255, 232, 240, 0.55)');
+            dg.addColorStop(1, 'rgba(130, 210, 165, 0.35)');
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+            ctx.fillStyle = dg;
+            ctx.fill();
+          });
+        }
+
+        ctx.restore();
+        ctx.restore();
+      }
+
+      // ============================================================
+      // DETAILED PINK LOTUS FLOWER WITH LAYERED BLOOMING ANIMATION
+      // ============================================================
+
+      function drawSinglePetal(len, width, tipColor, midColor, baseColor, opacity, isBack) {
+        ctx.save();
+        ctx.globalAlpha *= opacity;
+
+        // Pointed ovate lotus petal silhouette (base at 0,0; tip at 0,-len)
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(
+          width * 0.92, -len * 0.24,
+          width * 0.88, -len * 0.72,
+          0, -len
+        );
+        ctx.bezierCurveTo(
+          -width * 0.88, -len * 0.72,
+          -width * 0.92, -len * 0.24,
+          0, 0
+        );
+        ctx.closePath();
+
+        // Rich pink-to-blush-to-cream gradient
+        const pg = ctx.createLinearGradient(0, 0, 0, -len);
+        pg.addColorStop(0.0, baseColor);
+        pg.addColorStop(0.45, midColor);
+        pg.addColorStop(0.86, tipColor);
+        pg.addColorStop(1.0, tipColor);
+        ctx.fillStyle = pg;
+        ctx.fill();
+
+        // Subtle luminous rim on petal edges
+        ctx.strokeStyle = isBack
+          ? 'rgba(255, 230, 238, 0.38)'
+          : 'rgba(255, 246, 249, 0.62)';
+        ctx.lineWidth = 1.05;
+        ctx.stroke();
+
+        // Delicate longitudinal botanical petal veins
+        ctx.strokeStyle = isBack
+          ? 'rgba(196, 72, 114, 0.16)'
+          : 'rgba(218, 86, 128, 0.22)';
+        ctx.lineWidth = 0.85;
+
+        // Center midrib vein
+        ctx.beginPath();
+        ctx.moveTo(0, -len * 0.06);
+        ctx.lineTo(0, -len * 0.90);
+        ctx.stroke();
+
+        // 4 subtle curved side veins
+        const veinOffsets = [-0.46, -0.24, 0.24, 0.46];
+        veinOffsets.forEach((f) => {
+          ctx.beginPath();
+          ctx.moveTo(0, -len * 0.05);
+          ctx.quadraticCurveTo(
+            width * f * 1.05, -len * 0.5,
+            width * f * 0.28, -len * 0.86
+          );
+          ctx.stroke();
+        });
+
+        // Soft sunlit specular sheen along upper center
+        if (!isBack) {
+          const sheen = ctx.createRadialGradient(0, -len * 0.56, 2, 0, -len * 0.56, width * 0.65);
+          sheen.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+          sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = sheen;
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawGoldenCenter(cx, cy, scale, openAmount, timeSec) {
+        if (openAmount <= 0.04) return;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.globalAlpha *= easeOutCubic(openAmount);
+
+        const r = 24 * scale * (0.65 + 0.35 * openAmount);
+
+        // Warm golden-rose glow radiating from the heart of the lotus
+        const heartGlow = ctx.createRadialGradient(0, -r * 0.3, 2, 0, -r * 0.3, r * 2.8);
+        heartGlow.addColorStop(0, `rgba(255, 232, 145, ${0.52 * openAmount})`);
+        heartGlow.addColorStop(0.5, `rgba(255, 198, 178, ${0.22 * openAmount})`);
+        heartGlow.addColorStop(1, 'rgba(255, 198, 178, 0)');
+        ctx.fillStyle = heartGlow;
+        ctx.beginPath();
+        ctx.arc(0, -r * 0.3, r * 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Back ring of delicate golden stamens
+        const stamenCount = 34;
+        for (let i = 0; i < stamenCount; i++) {
+          const a = (i / stamenCount) * Math.PI * 2;
+          const sway = Math.sin(timeSec * 1.4 + i * 0.7) * 0.05;
+          const xBase = Math.cos(a) * r * 0.72;
+          const yBase = Math.sin(a) * r * 0.28;
+          const sLen = (16 + (i % 3) * 4.5) * scale * (0.55 + 0.45 * openAmount);
+          const tilt = Math.cos(a) * (0.45 + 0.38 * openAmount) + sway;
+
+          const tipX = xBase + tilt * sLen * 0.92;
+          const tipY = yBase - sLen * (0.85 - Math.abs(Math.sin(a)) * 0.18);
+
+          ctx.beginPath();
+          ctx.moveTo(xBase, yBase);
+          ctx.quadraticCurveTo(xBase + tilt * sLen * 0.35, yBase - sLen * 0.5, tipX, tipY);
+          ctx.strokeStyle = 'rgba(255, 214, 102, 0.82)';
+          ctx.lineWidth = 1.25 * scale;
+          ctx.stroke();
+
+          // Luminous golden pollen anther tip
+          ctx.beginPath();
+          ctx.arc(tipX, tipY, 2.0 * scale, 0, Math.PI * 2);
+          ctx.fillStyle = i % 2 === 0 ? '#ffe169' : '#ffb703';
+          ctx.fill();
+        }
+
+        // Central golden-yellow lotus receptacle (seed pod crown)
+        ctx.save();
+        ctx.translate(0, -r * 0.32);
+
+        // Pod body
+        const podGrad = ctx.createRadialGradient(-r * 0.15, -r * 0.15, 2, 0, 0, r * 0.78);
+        podGrad.addColorStop(0, '#fff08a');
+        podGrad.addColorStop(0.55, '#f6c33b');
+        podGrad.addColorStop(1, '#d48d1e');
+        ctx.fillStyle = podGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 0.68, r * 0.34, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle seed dimples on top of the receptacle
+        const seedPoints = [
+          [0, 0],
+          [-0.32, -0.06], [0.32, -0.06],
+          [-0.18, 0.14], [0.18, 0.14],
+          [-0.18, -0.16], [0.18, -0.16]
+        ];
+        seedPoints.forEach(([sx, sy]) => {
+          ctx.beginPath();
+          ctx.ellipse(sx * r, sy * r, 2.3 * scale, 1.3 * scale, 0, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(176, 106, 18, 0.55)';
+          ctx.fill();
+        });
+
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function drawLotus(cx, cy, scale, bloomT, timeSec, isReflection) {
+        const gentleBob = Math.sin(timeSec * 0.95) * 2.2 * scale;
+        const breathe = bloomT >= 0.98 ? Math.sin(timeSec * 1.15) * 0.025 : 0;
+
+        ctx.save();
+        ctx.translate(cx, cy + gentleBob);
+
+        // Staggered blooming progress per petal tier
+        const outerOpen = easeInOutSine(subProgress(bloomT, 0.00, 0.58)) + breathe;
+        const midOpen   = easeInOutSine(subProgress(bloomT, 0.16, 0.78)) + breathe * 0.9;
+        const innerOpen = easeInOutSine(subProgress(bloomT, 0.34, 0.94)) + breathe * 0.7;
+        const coreOpen  = easeInOutSine(subProgress(bloomT, 0.32, 0.92));
+
+        // Helper to draw a symmetric fan of petals (back or front layer)
+        function drawPetalLayer(count, opts) {
+          const open = opts.open;
+          for (let i = 0; i < count; i++) {
+            // Distribute petals smoothly from left (-1) to right (+1)
+            const norm = count === 1 ? 0 : (i / (count - 1)) * 2 - 1;
+            const edgeFactor = Math.abs(norm);
+
+            // When closed (open=0), petals hug upright as a plump bud.
+            // As open->1, outer petals fan gracefully downward toward the water.
+            const closedAngle = norm * opts.closedSpread;
+            const openAngle = norm * opts.openSpread;
+            const angle = closedAngle + (openAngle - closedAngle) * open;
+
+            // Gentle breeze sway
+            const breeze = Math.sin(timeSec * 1.1 + i * 0.9 + opts.phase) * 0.018 * (0.3 + open);
+
+            // Length & width foreshortening for natural 3D cup depth
+            const pLen = opts.len * scale * (1 - edgeFactor * opts.edgeLenDrop);
+            const pWid = opts.width * scale * (0.86 + 0.18 * (1 - edgeFactor));
+            const baseX = norm * opts.baseSpread * scale * (0.45 + 0.55 * open);
+            const baseY = opts.baseY * scale + Math.abs(norm) * opts.archY * scale * open;
+
+            ctx.save();
+            ctx.translate(baseX, baseY);
+            ctx.rotate(angle + breeze);
+            drawSinglePetal(
+              pLen,
+              pWid,
+              opts.tipColor,
+              opts.midColor,
+              opts.baseColor,
+              opts.opacity,
+              opts.isBack
+            );
+            ctx.restore();
+          }
+        }
+
+        // Green calyx / sepals peeking beneath the lotus base
+        if (!isReflection) {
+          drawPetalLayer(5, {
+            open: 0.35 + outerOpen * 0.65,
+            closedSpread: 0.42,
+            openSpread: 1.38,
+            len: 54,
+            width: 19,
+            baseSpread: 14,
+            baseY: 4,
+            archY: 4,
+            edgeLenDrop: 0.08,
+            tipColor: '#3d8b5d',
+            midColor: '#5cb37c',
+            baseColor: '#2d6a4f',
+            opacity: 0.92,
+            phase: 0.2,
+            isBack: true
+          });
+        }
+
+        // 1. Back Outer Petals (tall, soft rose silhouette behind the cup)
+        drawPetalLayer(7, {
+          open: outerOpen,
+          closedSpread: 0.22,
+          openSpread: 1.18,
+          len: 108,
+          width: 34,
+          baseSpread: 14,
+          baseY: -2,
+          archY: 4,
+          edgeLenDrop: 0.08,
+          tipColor: '#e25c89',
+          midColor: '#f79ab8',
+          baseColor: '#ffe8ef',
+          opacity: 0.96,
+          phase: 0.5,
+          isBack: true
+        });
+
+        // 2. Back Middle Petals (lush rosy glow)
+        drawPetalLayer(5, {
+          open: midOpen,
+          closedSpread: 0.16,
+          openSpread: 0.86,
+          len: 96,
+          width: 32,
+          baseSpread: 10,
+          baseY: -4,
+          archY: 2,
+          edgeLenDrop: 0.06,
+          tipColor: '#ec6f99',
+          midColor: '#ffafc7',
+          baseColor: '#fff1f5',
+          opacity: 0.97,
+          phase: 1.1,
+          isBack: true
+        });
+
+        // 3. Back Inner Petals (cupping the golden stamen heart)
+        drawPetalLayer(3, {
+          open: innerOpen,
+          closedSpread: 0.10,
+          openSpread: 0.48,
+          len: 82,
+          width: 28,
+          baseSpread: 6,
+          baseY: -5,
+          archY: 1,
+          edgeLenDrop: 0.04,
+          tipColor: '#f486ab',
+          midColor: '#ffc2d4',
+          baseColor: '#fff6f8',
+          opacity: 0.98,
+          phase: 1.7,
+          isBack: true
+        });
+
+        // 4. Glowing Golden Stamen Crown & Seed Pod Center
+        drawGoldenCenter(0, -24 * scale, scale * 1.08, coreOpen, timeSec);
+
+        // 5. Front Middle Petals (gracefully unfurling outward & down)
+        drawPetalLayer(6, {
+          open: midOpen,
+          closedSpread: 0.20,
+          openSpread: 1.06,
+          len: 88,
+          width: 32,
+          baseSpread: 13,
+          baseY: 2,
+          archY: 6,
+          edgeLenDrop: 0.10,
+          tipColor: '#eb6c97',
+          midColor: '#ffb5cb',
+          baseColor: '#fff3f6',
+          opacity: 0.97,
+          phase: 2.3,
+          isBack: false
+        });
+
+        // 6. Front Outer Lower Petals (resting wide and serene over the green pads)
+        drawPetalLayer(5, {
+          open: outerOpen,
+          closedSpread: 0.24,
+          openSpread: 1.34,
+          len: 80,
+          width: 34,
+          baseSpread: 18,
+          baseY: 6,
+          archY: 7,
+          edgeLenDrop: 0.12,
+          tipColor: '#df5684',
+          midColor: '#f9a3be',
+          baseColor: '#ffedf2',
+          opacity: 0.98,
+          phase: 2.9,
+          isBack: false
+        });
+
+        // 7. Delicate Front Center Jewel Petals (subtle foreground cup)
+        drawPetalLayer(3, {
+          open: innerOpen,
+          closedSpread: 0.14,
+          openSpread: 0.78,
+          len: 54 * (1 - 0.22 * innerOpen),
+          width: 26,
+          baseSpread: 11,
+          baseY: 8,
+          archY: 4,
+          edgeLenDrop: 0.06,
+          tipColor: '#f384aa',
+          midColor: '#ffc8d9',
+          baseColor: '#fff8fa',
+          opacity: 0.92,
+          phase: 3.4,
+          isBack: false
+        });
+
+        ctx.restore();
+      }
+
+      // Small companion lotus bud floating softly off to the side
+      function drawSmallBud(cx, cy, scale, bloomT, timeSec) {
+        const bob = Math.sin(timeSec * 1.05 + 2.1) * 1.6 * scale;
+        const gentleOpen = easeInOutSine(subProgress(bloomT, 0.35, 1.0)) * 0.32;
+        ctx.save();
+        ctx.translate(cx, cy + bob);
+
+        // Soft shadow
+        ctx.fillStyle = 'rgba(110, 58, 84, 0.18)';
+        ctx.beginPath();
+        ctx.ellipse(0, 4 * scale, 18 * scale, 6 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const angles = [-0.24 - gentleOpen, 0.24 + gentleOpen, -0.10 - gentleOpen * 0.4, 0.10 + gentleOpen * 0.4, 0];
+        angles.forEach((a, idx) => {
+          ctx.save();
+          ctx.rotate(a);
+          drawSinglePetal(
+            (idx === 4 ? 42 : 38) * scale,
+            (idx === 4 ? 14 : 13) * scale,
+            '#e4638f',
+            '#fba9c4',
+            '#fff0f5',
+            0.96,
+            idx < 2
+          );
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+
+      // ============================================================
+      // FLOATING SUNLIT MOTES / ROSE-GOLD SPARKLES
+      // ============================================================
+
+      function drawAndUpdateMotes(dtSec, timeSec) {
+        for (let i = 0; i < motes.length; i++) {
+          const m = motes[i];
+          m.x += m.vx * dtSec + Math.sin(timeSec * 0.6 + m.phase) * 0.002 * dtSec;
+          m.y += m.vy * dtSec;
+
+          if (m.y < -0.04) {
+            m.y = 0.88 + Math.random() * 0.1;
+            m.x = Math.random();
+          }
+          if (m.x < -0.04) m.x = 1.04;
+          if (m.x > 1.04) m.x = -0.04;
+
+          const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(timeSec * m.twinkleSpeed + m.phase));
+          const px = m.x * W;
+          const py = m.y * H;
+
+          const col = m.warmth > 0.5
+            ? `rgba(255, 246, 206, ${0.58 * twinkle})`
+            : `rgba(255, 224, 236, ${0.58 * twinkle})`;
+
+          const mg = ctx.createRadialGradient(px, py, 0, px, py, m.r * 2.8);
+          mg.addColorStop(0, col);
+          mg.addColorStop(1, 'rgba(255, 235, 240, 0)');
+          ctx.fillStyle = mg;
+          ctx.beginPath();
+          ctx.arc(px, py, m.r * 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // ============================================================
+      // MAIN ANIMATION LOOP
+      // ============================================================
+
+      let lastFrame = performance.now();
+
+      function render(now) {
+        const dtSec = Math.min((now - lastFrame) / 1000, 0.05);
+        lastFrame = now;
+        const timeSec = now / 1000;
+
+        const bloomT = clamp((now - bloomStartTime) / BLOOM_DURATION, 0, 1);
+
+        // Reveal "goodmorning" gracefully once the lotus begins opening
+        if (!greetingShown && bloomT > 0.24) {
+          greetingShown = true;
+          greetingEl.classList.add('visible');
+        }
+
+        const horizonY = H * 0.43;
+        const lakeH = H - horizonY;
+        const lotusX = W * 0.5;
+        const lotusY = horizonY + lakeH * 0.44;
+        const scale = clamp(Math.min(W * 0.88, H * 1.08) / 760, 0.56, 1.32);
+
+        // 1. Dreamy rose-tinted sky, morning sun & distant misty hills
+        drawSkyAndSun(horizonY, timeSec);
+
+        // 2. Süt liman (glassy mirror) lake & sunlit shimmer path
+        drawGlassyLake(horizonY, timeSec);
+
+        // 3. Soft upside-down mirror reflection of the lotus on the glassy lake
+        ctx.save();
+        ctx.translate(lotusX, lotusY + 18 * scale);
+        ctx.scale(1, -0.46);
+        ctx.globalAlpha = 0.22;
+        drawLotus(0, 0, scale, bloomT, timeSec, true);
+        ctx.restore();
+
+        // 4. Water ripples around the lotus & user touches
+        drawWaterRipples(now, lotusX, lotusY, scale);
+
+        // 5. Layered green lotus leaves (lily pads) framing the bloom
+        // Distant small pads for lake depth
+        drawLilyPad(lotusX - 215 * scale, lotusY - 62 * scale, 52 * scale, 18 * scale, 0.55, 'deep', timeSec, 0.4, false);
+        drawLilyPad(lotusX + 225 * scale, lotusY - 54 * scale, 58 * scale, 20 * scale, 2.55, 'deep', timeSec, 1.6, false);
+
+        // Mid-ground pads behind the hero lotus
+        drawLilyPad(lotusX - 112 * scale, lotusY - 22 * scale, 82 * scale, 29 * scale, 2.25, 'mid', timeSec, 0.9, true);
+        drawLilyPad(lotusX + 118 * scale, lotusY - 18 * scale, 86 * scale, 30 * scale, 0.88, 'mid', timeSec, 2.1, true);
+
+        // Companion small pink lotus bud resting on the right-back pad
+        drawSmallBud(lotusX + 162 * scale, lotusY - 28 * scale, scale * 0.92, bloomT, timeSec);
+
+        // Center-back lush pad supporting the lotus
+        drawLilyPad(lotusX - 6 * scale, lotusY + 10 * scale, 108 * scale, 38 * scale, 1.48, 'bright', timeSec, 0.2, false);
+
+        // 6. Hero blooming pink lotus flower!
+        drawLotus(lotusX, lotusY + 2 * scale, scale, bloomT, timeSec, false);
+
+        // Foreground framing green lily pads (left & right lower)
+        drawLilyPad(lotusX - 148 * scale, lotusY + 34 * scale, 96 * scale, 34 * scale, -0.52, 'bright', timeSec, 1.3, true);
+        drawLilyPad(lotusX + 146 * scale, lotusY + 38 * scale, 92 * scale, 33 * scale, -2.45, 'mid', timeSec, 2.7, true);
+
+        // 7. Drifting sunlit rose-gold motes
+        drawAndUpdateMotes(dtSec, timeSec);
+
+        // 8. Ultra-soft dreamy rose-tinted vignette ("hayat toz pembe")
+        const vig = ctx.createRadialGradient(W * 0.5, H * 0.46, Math.min(W, H) * 0.34, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+        vig.addColorStop(0, 'rgba(255, 224, 232, 0)');
+        vig.addColorStop(1, 'rgba(232, 168, 192, 0.22)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+
+        window.requestAnimationFrame(render);
+      }
+
+      window.requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
