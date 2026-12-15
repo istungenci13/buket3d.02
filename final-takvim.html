@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026-2027 Güz Dönemi - Final Sınavı Programı</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Yazdırma (Print / PDF) Modu Optimizasyonu */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+            body {
+                background-color: #ffffff !important;
+                color: #0f172a !important;
+                font-size: 11px !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-break-avoid {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .print-compact {
+                padding: 0.75rem !important;
+                margin-bottom: 0.5rem !important;
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+            .print-header {
+                margin-bottom: 1rem !important;
+                padding-bottom: 0.75rem !important;
+                border-bottom: 2px solid #1e293b !important;
+            }
+            .print-badge {
+                border: 1px solid #94a3b8 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Ana Kapsayıcı -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+        
+        <!-- 1. Üst Başlık (Header) -->
+        <header class="print-header flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 mb-6 border-b border-slate-200">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold tracking-wide uppercase mb-2 print-badge">
+                    <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                    2026-2027 Güz Dönemi
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                    Final Sınavı Programı
+                </h1>
+                <p class="text-sm text-slate-500 mt-1">
+                    Açıklanan final tarihleri, derslik bilgileri ve bekleyen derslerin güncel özeti
+                </p>
+            </div>
+
+            <div class="no-print flex flex-wrap items-center gap-2.5">
+                <button onclick="openResetModal()" 
+                        title="Varsayılan verilere dön"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 hover:text-slate-900 transition-colors shadow-sm cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    Sıfırla
+                </button>
+                <button onclick="window.print()" 
+                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 transition-all shadow-sm hover:shadow cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                    </svg>
+                    Yazdır / PDF Kaydet
+                </button>
+            </div>
+        </header>
+
+        <!-- 2. Özet İstatistik Çubuğu -->
+        <section aria-label="Özet İstatistikler" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+            <!-- Açıklanan Final -->
+            <div class="print-compact bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Açıklanan Final</p>
+                    <p id="stat-announced" class="text-2xl font-extrabold text-slate-900 mt-0.5">7</p>
+                </div>
+            </div>
+
+            <!-- Bekleyen Ders -->
+            <div class="print-compact bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600 shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Bekleyen Ders</p>
+                    <p id="stat-pending" class="text-2xl font-extrabold text-slate-900 mt-0.5">2</p>
+                </div>
+            </div>
+
+            <!-- İlk Sınav -->
+            <div class="print-compact bg-white rounded-2xl p-4 sm:p-5 border border-indigo-200/80 shadow-sm flex items-center gap-4 bg-gradient-to-br from-white to-indigo-50/40">
+                <div class="w-12 h-12 rounded-xl bg-indigo-100 border border-indigo-200 flex items-center justify-center text-indigo-700 shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs font-medium text-indigo-600 uppercase tracking-wider">İlk Sınav</p>
+                    <p id="stat-first-exam" class="text-sm sm:text-base font-bold text-slate-900 mt-0.5 truncate">21 Aralık Pazartesi - Matematik I</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Ana Bölüm: Açıklanan Final Sınavları -->
+        <section aria-labelledby="announced-heading" class="mb-10">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-6 rounded-full bg-indigo-600"></span>
+                    <h2 id="announced-heading" class="text-lg sm:text-xl font-bold text-slate-900">
+                        Açıklanan Final Sınavları
+                    </h2>
+                </div>
+                <span class="text-xs font-medium text-slate-500 bg-slate-200/70 px-2.5 py-1 rounded-full">
+                    Tarih Sırasına Göre
+                </span>
+            </div>
+
+            <!-- Kart Listesi -->
+            <div id="announced-list" class="space-y-4">
+                <!-- JS tarafından doldurulacak -->
+            </div>
+        </section>
+
+        <!-- 4. İkincil Bölüm: Tarihi Henüz Açıklanmayan Dersler -->
+        <section aria-labelledby="pending-heading" class="mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-6 rounded-full bg-amber-500"></span>
+                    <h2 id="pending-heading" class="text-lg sm:text-xl font-bold text-slate-900">
+                        Tarihi Henüz Açıklanmayan / Listede Finali Görünmeyen Dersler
+                    </h2>
+                </div>
+                <span class="no-print text-xs text-slate-500">
+                    Yeni tarih açıklandığında "Tarih Ekle" ile güncelleyebilirsiniz
+                </span>
+            </div>
+
+            <div id="pending-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <!-- JS tarafından doldurulacak -->
+            </div>
+        </section>
+
+        <!-- Alt Bilgi -->
+        <footer class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+            <p>Veriler tarayıcınızda (localStorage) güvenle saklanır.</p>
+            <p id="last-updated-text">Son kontrol: 2026-2027 Güz Dönemi</p>
+        </footer>
+    </div>
+
+    <!-- Düzenleme / Tarih Ekleme Modalı -->
+    <div id="edit-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <h3 id="modal-title" class="text-base font-bold text-slate-900">Sınav Bilgilerini Düzenle</h3>
+                    <p id="modal-subtitle" class="text-xs text-slate-500 mt-0.5"></p>
+                </div>
+                <button onclick="closeEditModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="edit-form" onsubmit="saveCourseChanges(event)" class="p-6 space-y-4">
+                <input type="hidden" id="edit-course-id">
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="edit-date" class="block text-xs font-semibold text-slate-700 mb-1">Sınav Tarihi</label>
+                        <input type="date" id="edit-date" required
+                               class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all">
+                    </div>
+                    <div>
+                        <label for="edit-time" class="block text-xs font-semibold text-slate-700 mb-1">Sınav Saati</label>
+                        <input type="time" id="edit-time" required
+                               class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="edit-room" class="block text-xs font-semibold text-slate-700 mb-1">Derslik <span class="font-normal text-slate-400">(Opsiyonel)</span></label>
+                        <input type="text" id="edit-room" placeholder="Örn: A202, C301"
+                               class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all">
+                    </div>
+                    <div>
+                        <label for="edit-weight" class="block text-xs font-semibold text-slate-700 mb-1">Etki Oranı</label>
+                        <input type="text" id="edit-weight" placeholder="Örn: %40"
+                               class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="edit-eligible" class="block text-xs font-semibold text-slate-700 mb-1">Sınava Girebilir mi?</label>
+                    <select id="edit-eligible"
+                            class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all bg-white">
+                        <option value="Evet">Evet</option>
+                        <option value="Hayır">Hayır</option>
+                        <option value="Belirtilmedi">Belirtilmedi</option>
+                    </select>
+                </div>
+
+                <div class="pt-3 flex items-center justify-between gap-2 border-t border-slate-100">
+                    <button type="button" id="btn-clear-date" onclick="clearCourseDate()"
+                            class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
+                        Bekleyene Al
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeEditModal()"
+                                class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                            İptal
+                        </button>
+                        <button type="submit"
+                                class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-sm cursor-pointer">
+                            Kaydet
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sıfırlama Onay Modalı -->
+    <div id="reset-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm p-6 text-center">
+            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Varsayılanlara Dönülsün mü?</h3>
+            <p class="text-xs text-slate-500 mt-1.5 mb-5">
+                Sonradan eklediğiniz veya düzenlediğiniz tüm sınav bilgileri ilk haline sıfırlanacaktır.
+            </p>
+            <div class="flex items-center justify-center gap-2.5">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
+                    Vazgeç
+                </button>
+                <button onclick="confirmReset()" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition-colors cursor-pointer">
+                    Evet, Sıfırla
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bildirim Toast -->
+    <div id="toast" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span id="toast-message">Güncellendi</span>
+        </div>
+    </div>
+
+    <script>
+        // Güncel Sınav Verileri (OBS Ekran Görüntülerinden alınan 2026-2027 Güz Dönemi verileri)
+        const STORAGE_KEY = 'final_sinav_programi_2026_2027_guz_v2';
+
+        const DEFAULT_COURSES = [
+            {
+                id: 'MAT101',
+                code: 'MAT101 (5)',
+                name: 'Matematik I',
+                date: '2026-12-21',
+                time: '17:30',
+                room: 'C403',
+                weight: '%40',
+                eligible: 'Evet',
+                statusNote: ''
+            },
+            {
+                id: 'KMM101',
+                code: 'KMM101 (1)',
+                name: 'Kimya Mühendisliğine Giriş',
+                date: '2026-12-22',
+                time: '14:00',
+                room: 'A302',
+                weight: '%40',
+                eligible: 'Evet',
+                statusNote: ''
+            },
+            {
+                id: 'KRY102',
+                code: 'KRY102 (1)',
+                name: 'Kariyer Planlama',
+                date: '2026-12-23',
+                time: '18:00',
+                room: 'A202, B302, C306',
+                weight: '%50',
+                eligible: 'Evet',
+                statusNote: ''
+            },
+            {
+                id: 'FIZ101',
+                code: 'FIZ101 (3)',
+                name: 'Fizik I',
+                date: '2026-12-24',
+                time: '17:00',
+                room: 'C301',
+                weight: '%40',
+                eligible: 'Evet',
+                statusNote: ''
+            },
+            {
+                id: 'KIM105',
+                code: 'KIM105 (1)',
+                name: 'Genel Kimya I',
+                date: '2026-12-28',
+                time: '11:30',
+                room: 'A202',
+                weight: '%60',
+                eligible: 'Evet',
+                statusNote: ''
+            },
+            {
+                id: 'KIM107',
+                code: 'KIM107 (1)',
+                name: 'Genel Kimya Laboratuvarı I',
+                date: '2026-12-29',
+                time: '10:00',
+                room: 'A202',
+                weight: '%60',
+                eligible: 'Evet',
+                statusNote: ''
+            },
+            {
+                id: 'ISG201',
+                code: 'ISG201 (7)',
+                name: 'İş Sağlığı ve Güvenliği I',
+                date: '2026-12-30',
+                time: '16:00',
+                room: 'Açıklanmadı',
+                weight: '%60',
+                eligible: 'Evet',
+                statusNote: ''
+            },
+            {
+                id: 'ATA101',
+                code: 'ATA101 (6)',
+                name: 'Atatürk İlkeleri ve İnkılap Tarihi I',
+                date: '',
+                time: '',
+                room: '',
+                weight: '',
+                eligible: 'Belirtilmedi',
+                statusNote: 'Final satırı henüz yok'
+            },
+            {
+                id: 'TRD101',
+                code: 'TRD101 (6)',
+                name: 'Türk Dili I',
+                date: '',
+                time: '',
+                room: '',
+                weight: '',
+                eligible: 'Belirtilmedi',
+                statusNote: 'Final satırı henüz yok'
+            }
+        ];
+
+        let courses = [];
+
+        // Türkçe Tarih Biçimlendirici
+        const MONTHS_TR = [
+            'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+            'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'
+        ];
+        const DAYS_TR = [
+            'Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'
+        ];
+
+        // Verileri localStorage'dan yükle
+        function loadCourses() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    courses = JSON.parse(saved);
+                } else {
+                    courses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+                }
+            } catch (e) {
+                console.error('Veri yüklenirken hata oluştu:', e);
+                courses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+            }
+        }
+
+        // Verileri localStorage'a kaydet
+        function persistCourses() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(courses));
+            } catch (e) {
+                console.error('Veri kaydedilirken hata oluştu:', e);
+            }
+        }
+
+        // ISO tarih ve saatten Date nesnesi oluştur (+03:00 Türkiye saati)
+        function getExamDateObj(dateStr, timeStr) {
+            if (!dateStr) return null;
+            const safeTime = timeStr || '09:00';
+            return new Date(`${dateStr}T${safeTime}:00+03:00`);
+        }
+
+        // Tarihi "21 Aralık 2026, Pazartesi" formatına çevir
+        function formatFullDateTR(dateStr) {
+            const parts = dateStr.split('-').map(Number);
+            const d = new Date(parts[0], parts[1] - 1, parts[2]);
+            return `${d.getDate()} ${MONTHS_TR[d.getMonth()]} ${d.getFullYear()}, ${DAYS_TR[d.getDay()]}`;
+        }
+
+        // Tarihi kısa formatta "21 Aralık Pazartesi" çevir
+        function formatShortDateTR(dateStr) {
+            const parts = dateStr.split('-').map(Number);
+            const d = new Date(parts[0], parts[1] - 1, parts[2]);
+            return `${d.getDate()} ${MONTHS_TR[d.getMonth()]} ${DAYS_TR[d.getDay()]}`;
+        }
+
+        // Canlı Geri Sayım Metni Hesapla
+        function getCountdownInfo(dateStr, timeStr) {
+            const target = getExamDateObj(dateStr, timeStr);
+            if (!target) return { text: '', status: 'none' };
+
+            const now = new Date();
+            const diffMs = target - now;
+
+            if (diffMs <= 0) {
+                return { text: 'Sınav Zamanı Geçti', status: 'past' };
+            }
+
+            const totalMinutes = Math.floor(diffMs / 60000);
+            const days = Math.floor(totalMinutes / (60 * 24));
+            const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+            const minutes = totalMinutes % 60;
+
+            if (days > 0) {
+                return {
+                    text: `${days} gün ${hours} saat kaldı`,
+                    status: days <= 3 ? 'soon' : 'upcoming'
+                };
+            } else if (hours > 0) {
+                return {
+                    text: `${hours} saat ${minutes} dk kaldı`,
+                    status: 'soon'
+                };
+            } else {
+                return {
+                    text: `${minutes} dakika kaldı`,
+                    status: 'soon'
+                };
+            }
+        }
+
+        // Sayfayı Render Et
+        function renderAll() {
+            const announced = courses
+                .filter(c => c.date && c.date.trim() !== '')
+                .sort((a, b) => getExamDateObj(a.date, a.time) - getExamDateObj(b.date, b.time));
+
+            const pending = courses.filter(c => !c.date || c.date.trim() === '');
+
+            // İstatistikleri Güncelle
+            document.getElementById('stat-announced').textContent = announced.length;
+            document.getElementById('stat-pending').textContent = pending.length;
+
+            const now = new Date();
+            const nextUpcoming = announced.find(c => getExamDateObj(c.date, c.time) > now) || announced[0];
+            if (nextUpcoming) {
+                document.getElementById('stat-first-exam').textContent =
+                    `${formatShortDateTR(nextUpcoming.date)} - ${nextUpcoming.name}`;
+            } else {
+                document.getElementById('stat-first-exam').textContent = 'Henüz açıklanmadı';
+            }
+
+            // Açıklanan Sınavları Render Et
+            const announcedContainer = document.getElementById('announced-list');
+            if (announced.length === 0) {
+                announcedContainer.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300 text-slate-500 text-sm">
+                        Henüz tarihi açıklanan final sınavı bulunmuyor.
+                    </div>
+                `;
+            } else {
+                announcedContainer.innerHTML = announced.map((course, index) => {
+                    const countdown = getCountdownInfo(course.date, course.time);
+                    let countdownClasses = 'bg-indigo-50 text-indigo-700 border-indigo-200';
+                    if (countdown.status === 'soon') {
+                        countdownClasses = 'bg-rose-50 text-rose-700 border-rose-200';
+                    } else if (countdown.status === 'past') {
+                        countdownClasses = 'bg-slate-100 text-slate-500 border-slate-200';
+                    }
+
+                    const eligibleBadge = course.eligible === 'Evet'
+                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 print-badge">
+                               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Girebilir: Evet
+                           </span>`
+                        : course.eligible === 'Hayır'
+                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 print-badge">
+                               <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Girebilir: Hayır
+                           </span>`
+                        : '';
+
+                    // Derslik bilgisi kontrolü (Açıklanmadı / Çoklu derslik)
+                    const roomText = (course.room || '').trim();
+                    const isRoomPending = !roomText || roomText.toLowerCase() === 'açıklanmadı';
+                    const isMultiRoom = roomText.length > 10;
+
+                    const roomBadgeHtml = isRoomPending
+                        ? `
+                            <div class="flex-1 sm:flex-initial flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200/90 text-amber-900 print-badge">
+                                <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                <div>
+                                    <div class="text-[10px] font-semibold uppercase tracking-wider text-amber-700 leading-none">Derslik</div>
+                                    <div class="text-sm sm:text-base font-bold leading-tight mt-0.5">Açıklanmadı</div>
+                                </div>
+                            </div>
+                        `
+                        : `
+                            <div class="flex-1 sm:flex-initial flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-900 text-white shadow-sm print-badge max-w-full sm:max-w-[230px]">
+                                <svg class="w-5 h-5 text-indigo-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                <div class="min-w-0">
+                                    <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-300 leading-none">Derslik</div>
+                                    <div class="${isMultiRoom ? 'text-sm sm:text-base' : 'text-base sm:text-lg'} font-extrabold tracking-wide leading-tight mt-0.5 break-words">${escapeHtml(roomText)}</div>
+                                </div>
+                            </div>
+                        `;
+
+                    return `
+                        <article class="print-compact print-break-avoid bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm hover:shadow-md hover:border-indigo-200 transition-all">
+                            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                                
+                                <!-- Sol Kısım: Sıra, Ders Adı ve Tarih -->
+                                <div class="flex items-start gap-4 min-w-0">
+                                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-900 text-white font-bold text-base flex items-center justify-center shrink-0 shadow-sm print-badge">
+                                        ${index + 1}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                                            <span class="text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                                                ${escapeHtml(course.code)}
+                                            </span>
+                                            ${course.weight ? `
+                                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-50 text-slate-600 border border-slate-200">
+                                                    Etki: ${escapeHtml(course.weight)}
+                                                </span>
+                                            ` : ''}
+                                            ${eligibleBadge}
+                                        </div>
+                                        <h3 class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+                                            ${escapeHtml(course.name)}
+                                        </h3>
+                                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-2 text-sm text-slate-600">
+                                            <span class="inline-flex items-center gap-1.5 font-medium text-slate-800">
+                                                <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                                </svg>
+                                                ${formatFullDateTR(course.date)}
+                                            </span>
+                                            <span data-countdown-id="${course.id}" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${countdownClasses} print-badge">
+                                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                                </svg>
+                                                <span class="countdown-text">${countdown.text}</span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Sağ Kısım: Öne Çıkan Saat ve Derslik Rozetleri -->
+                                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 lg:justify-end pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100 shrink-0">
+                                    <!-- Saat Rozeti -->
+                                    <div class="flex-1 sm:flex-initial flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200/80 text-indigo-950 print-badge">
+                                        <svg class="w-5 h-5 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        </svg>
+                                        <div>
+                                            <div class="text-[10px] font-semibold uppercase tracking-wider text-indigo-600 leading-none">Saat</div>
+                                            <div class="text-base sm:text-lg font-extrabold leading-tight mt-0.5">${escapeHtml(course.time)}</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Derslik Rozeti -->
+                                    ${roomBadgeHtml}
+
+                                    <!-- Düzenle Butonu -->
+                                    <button onclick="openEditModal('${course.id}')" title="Düzenle"
+                                            class="no-print p-2.5 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 border border-transparent hover:border-indigo-200 transition-colors cursor-pointer shrink-0">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                        </svg>
+                                    </button>
+                                </div>
+
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            // Bekleyen Dersleri Render Et
+            const pendingContainer = document.getElementById('pending-list');
+            if (pending.length === 0) {
+                pendingContainer.innerHTML = `
+                    <div class="col-span-full bg-emerald-50/70 rounded-2xl p-6 text-center border border-emerald-200 text-emerald-800 text-sm font-medium">
+                        Harika! Tüm derslerin final sınavı tarihleri eklendi.
+                    </div>
+                `;
+            } else {
+                pendingContainer.innerHTML = pending.map(course => `
+                    <div class="print-compact print-break-avoid bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                                    ${escapeHtml(course.code)}
+                                </span>
+                                ${course.weight ? `
+                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200/60">
+                                        Etki: ${escapeHtml(course.weight)}
+                                    </span>
+                                ` : ''}
+                            </div>
+                            <h3 class="text-sm sm:text-base font-bold text-slate-800 truncate">
+                                ${escapeHtml(course.name)}
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                ${escapeHtml(course.statusNote || 'Tarih henüz açıklanmadı')}
+                            </p>
+                        </div>
+
+                        <button onclick="openEditModal('${course.id}')"
+                                class="no-print shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 transition-colors cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            Tarih Ekle
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Canlı Geri Sayımları Güncelle (Her dakika)
+        function updateCountdowns() {
+            courses.forEach(course => {
+                if (!course.date) return;
+                const el = document.querySelector(`[data-countdown-id="${course.id}"] .countdown-text`);
+                if (el) {
+                    const info = getCountdownInfo(course.date, course.time);
+                    el.textContent = info.text;
+                }
+            });
+        }
+
+        // Düzenleme Modalını Aç
+        function openEditModal(courseId) {
+            const course = courses.find(c => c.id === courseId);
+            if (!course) return;
+
+            document.getElementById('edit-course-id').value = course.id;
+            document.getElementById('modal-title').textContent = course.date ? 'Sınav Bilgilerini Düzenle' : 'Final Tarihi Ekle';
+            document.getElementById('modal-subtitle').textContent = `${course.code} - ${course.name}`;
+            
+            document.getElementById('edit-date').value = course.date || '2026-12-25';
+            document.getElementById('edit-time').value = course.time || '10:00';
+            document.getElementById('edit-room').value = (course.room && course.room.toLowerCase() !== 'açıklanmadı') ? course.room : '';
+            document.getElementById('edit-weight').value = course.weight || '';
+            document.getElementById('edit-eligible').value = course.eligible || 'Evet';
+
+            const clearBtn = document.getElementById('btn-clear-date');
+            if (course.date) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            const modal = document.getElementById('edit-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('edit-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Formu Kaydet
+        function saveCourseChanges(event) {
+            event.preventDefault();
+            const id = document.getElementById('edit-course-id').value;
+            const course = courses.find(c => c.id === id);
+            if (!course) return;
+
+            course.date = document.getElementById('edit-date').value;
+            course.time = document.getElementById('edit-time').value;
+            
+            const rawRoom = document.getElementById('edit-room').value.trim();
+            if (!rawRoom || rawRoom.toLowerCase() === 'açıklanmadı') {
+                course.room = 'Açıklanmadı';
+            } else {
+                course.room = rawRoom.toUpperCase();
+            }
+
+            course.weight = document.getElementById('edit-weight').value.trim();
+            course.eligible = document.getElementById('edit-eligible').value;
+
+            persistCourses();
+            renderAll();
+            closeEditModal();
+            showToast(`${course.name} güncellendi`);
+        }
+
+        // Sınavı Tekrar Bekleyene Al
+        function clearCourseDate() {
+            const id = document.getElementById('edit-course-id').value;
+            const course = courses.find(c => c.id === id);
+            if (!course) return;
+
+            course.date = '';
+            course.time = '';
+            course.room = '';
+            if (!course.statusNote) course.statusNote = 'Final: Açıklanmadı';
+
+            persistCourses();
+            renderAll();
+            closeEditModal();
+            showToast(`${course.name} bekleyenler listesine alındı`);
+        }
+
+        // Sıfırlama Modalı Kontrolleri
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmReset() {
+            courses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+            persistCourses();
+            renderAll();
+            closeResetModal();
+            showToast('Varsayılan sınav programına dönüldü');
+        }
+
+        // Toast Bildirimi
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // XSS Koruması
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // ESC tuşu ile modalları kapatma
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeEditModal();
+                closeResetModal();
+            }
+        });
+
+        // Başlatma
+        window.addEventListener('DOMContentLoaded', () => {
+            loadCourses();
+            renderAll();
+            setInterval(updateCountdowns, 60000);
+        });
+    </script>
+</body>
+</html>
