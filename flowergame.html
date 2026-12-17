@@ -1,0 +1,2798 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Name in Bloom — İsim Buketi Oluşturucu</title>
+  <meta name="description" content="İsminin her harfi eşsiz bir suluboya çiçeğe dönüşsün. Name in Bloom interaktif dijital buket oluşturucu." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23C0A36E' d='M12 2C12.7 8 16 11.3 22 12C16 12.7 12.7 16 12 22C11.3 16 8 12.7 2 12C8 11.3 11.3 8 12 2Z'/%3E%3C/svg%3E" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .font-editorial {
+      font-family: 'Didot', 'Bodoni MT', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+    }
+    .font-serif-mono {
+      font-family: 'Palatino Linotype', 'Book Antiqua', 'Courier New', Georgia, serif;
+    }
+    .touch-key {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .touch-key:active {
+      transform: scale(0.93) translateY(1px);
+    }
+    @keyframes caretBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.15; }
+    }
+    .caret-blink {
+      animation: caretBlink 1.1s ease-in-out infinite;
+    }
+    @keyframes softReveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-soft-reveal {
+      animation: softReveal 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .stationery-card {
+      transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .key-pop {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .key-pop:hover {
+      transform: translateY(-2px);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background,#F7F4ED)] text-[var(--foreground,#2C261F)] antialiased min-h-screen m-0 p-0">
+  <main class="w-full min-h-screen flex flex-col items-center justify-center px-2 py-3 sm:px-4 sm:py-6">
+    <!-- Top Compact Control Strip -->
+    <div class="w-full max-w-[460px] mb-2.5 flex items-center justify-between gap-2 px-1">
+      <div class="flex items-center gap-1.5 bg-[var(--card,#FFFFFF)] border border-[var(--border,#E4DAC6)] rounded-full p-0.5 shadow-sm">
+        <button id="langTrBtn" type="button" class="px-2.5 py-1 rounded-full text-xs font-medium tracking-wider transition-colors cursor-pointer">TR</button>
+        <button id="langEnBtn" type="button" class="px-2.5 py-1 rounded-full text-xs font-medium tracking-wider transition-colors cursor-pointer">EN</button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="soundToggleBtn" type="button" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-[var(--card,#FFFFFF)] border border-[var(--border,#E4DAC6)] text-[var(--muted-foreground,#75654E)] hover:text-[var(--foreground,#2C261F)] transition-colors cursor-pointer" aria-label="Sound toggle">
+          <svg id="soundIconOn" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundIconOff" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span id="soundLabel">Ses Açık</span>
+        </button>
+
+        <button id="quickResetBtn" type="button" class="hidden items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-[var(--card,#FFFFFF)] border border-[var(--border,#E4DAC6)] text-[var(--muted-foreground,#75654E)] hover:text-[var(--foreground,#2C261F)] transition-colors cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span id="resetLabel">Temizle</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Portrait Stationery Frame (matching Snapchat Name in Bloom Lens) -->
+    <section id="stationeryCard" class="stationery-card relative w-full max-w-[460px] rounded-[28px] overflow-hidden shadow-[0_18px_50px_-15px_rgba(64,46,20,0.22)] border" style="background-color: #FFFFFF; border-color: #EAE1CE;">
+      <!-- Subtle Viewfinder Corner Brackets (matching Lens card) -->
+      <span class="pointer-events-none absolute top-2.5 left-2.5 w-4 h-4 rounded-tl-xl border-t border-l transition-colors" id="cornerTL" style="border-color: rgba(182,155,108,0.55);"></span>
+      <span class="pointer-events-none absolute top-2.5 right-2.5 w-4 h-4 rounded-tr-xl border-t border-r transition-colors" id="cornerTR" style="border-color: rgba(182,155,108,0.55);"></span>
+      <span class="pointer-events-none absolute bottom-2.5 left-2.5 w-4 h-4 rounded-bl-xl border-b border-l transition-colors" id="cornerBL" style="border-color: rgba(182,155,108,0.55);"></span>
+      <span class="pointer-events-none absolute bottom-2.5 right-2.5 w-4 h-4 rounded-br-xl border-b border-r transition-colors" id="cornerBR" style="border-color: rgba(182,155,108,0.55);"></span>
+
+      <div class="relative z-10 px-3 pt-4 pb-3.5 sm:px-4 sm:pt-5 sm:pb-4 flex flex-col">
+        <!-- Header: 4-Point Sparkle + Heading + Name Readout -->
+        <header class="text-center flex flex-col items-center">
+          <svg id="headerSparkle" class="w-3.5 h-3.5 mb-1.5 transition-colors" viewBox="0 0 24 24" fill="currentColor" style="color: #BFA36F;">
+            <path d="M12 1.5C12.7 7.6 16.4 11.3 22.5 12C16.4 12.7 12.7 16.4 12 22.5C11.3 16.4 7.6 12.7 1.5 12C7.6 11.3 11.3 7.6 12 1.5Z" />
+          </svg>
+
+          <h1 id="headerTitle" class="font-editorial uppercase text-[19px] sm:text-[22px] font-normal tracking-[0.22em] leading-tight transition-colors" style="color: #9A7D4E;">
+            BİR İSİM YAZ
+          </h1>
+
+          <div id="nameReadoutWrap" class="mt-1.5 min-h-[26px] flex items-center justify-center px-2 max-w-full">
+            <span id="nameReadout" class="font-serif-mono text-[13px] sm:text-[14px] tracking-[0.2em] uppercase break-all transition-colors" style="color: #B8A37E;">
+              [İSİM_YAZ]
+            </span>
+          </div>
+
+          <!-- Active Flower Hint Pill (fades gently when tapping keys, or dedication note in reveal mode) -->
+          <div id="liveFlowerHintWrap" class="mt-1 min-h-[18px] flex items-center justify-center">
+            <span id="liveFlowerHint" class="text-xs tracking-wide transition-opacity duration-200 opacity-0" style="color: #9E865F;">&nbsp;</span>
+          </div>
+        </header>
+
+        <!-- Center Interactive Bouquet Canvas -->
+        <div class="relative w-full flex items-center justify-center -mt-1 mb-0.5">
+          <div class="relative w-full max-w-[340px] sm:max-w-[366px] aspect-[540/560]">
+            <canvas id="bouquetCanvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <!-- COMPOSE VIEW: Middle Status Bar + 3-Row Illustrated Flower Keyboard -->
+        <div id="composeControls" class="flex flex-col">
+          <!-- Status Row -->
+          <div class="flex items-center justify-between gap-2 px-1 pb-2 text-xs tracking-[0.04em] sm:tracking-[0.1em] uppercase" id="statusBar">
+            <span id="tapHintLabel" class="font-editorial truncate" style="color: #9E8459;">BUKET İÇİN HARFLERE DOKUN</span>
+            <span id="charCounter" class="font-editorial tabular-nums shrink-0 font-medium" style="color: #8C7044;">00 / 18</span>
+          </div>
+
+          <!-- Rounded Gold-Outlined Flower Keyboard Panel -->
+          <div id="keyboardFrame" class="rounded-2xl border px-1.5 py-2 sm:px-2 sm:py-2.5 transition-colors" style="background: linear-gradient(180deg, #FFFEFA 0%, #FAF4E7 100%); border-color: #E2CFA9; box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 4px 16px -6px rgba(154,125,78,0.16);">
+            <div id="keyboardRows" class="flex flex-col gap-1.5">
+              <!-- Populated dynamically for TR / EN layouts -->
+            </div>
+
+            <!-- Delicate Bottom Space / Baby's Breath Bar -->
+            <div class="mt-1.5 pt-1 border-t flex items-center justify-between gap-2 px-1" id="spaceBarRow" style="border-color: rgba(212,189,144,0.35);">
+              <button id="spaceKeyBtn" type="button" class="touch-key key-pop flex-1 flex items-center justify-center gap-2 py-1 px-2.5 rounded-lg border text-xs tracking-[0.12em] uppercase cursor-pointer" style="background-color: rgba(255,255,255,0.72); border-color: rgba(212,189,144,0.55); color: #8A7148;">
+                <canvas id="spaceKeyThumb" width="44" height="28" class="w-[22px] h-[14px] shrink-0"></canvas>
+                <span id="spaceKeyLabel">BOŞLUK · CİPSO</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- REVEAL VIEW: Gift Card Customization, Flower Meanings & PNG Export -->
+        <div id="revealControls" class="hidden flex-col gap-3 animate-soft-reveal mt-1">
+          <!-- Optional Personal Dedication Input -->
+          <div class="flex flex-col items-center">
+            <input id="dedicationInput" type="text" maxlength="52" class="w-full max-w-[340px] text-center font-editorial italic text-[14px] py-1 px-3 rounded-full border bg-transparent focus:outline-none transition-colors" placeholder="Buket notu ekle (isteğe bağlı)..." />
+          </div>
+
+          <!-- Interactive Flower Meaning Legend -->
+          <div class="rounded-2xl border p-2.5 sm:p-3 transition-colors" id="legendBox">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span id="flowerLegendTitle" class="text-xs uppercase tracking-[0.14em] font-editorial" style="color: #8C7044;">Buketindeki Çiçekler</span>
+              <span id="flowerCountBadge" class="text-xs tabular-nums" style="color: #A68D63;"></span>
+            </div>
+            <div id="flowerLegendChips" class="flex flex-wrap gap-1.5">
+              <!-- Dynamic species chips -->
+            </div>
+            <div id="selectedFlowerMeaning" class="mt-2 pt-2 border-t text-xs leading-relaxed hidden" style="border-color: rgba(212,189,144,0.3);">
+              <span id="selectedFlowerName" class="font-semibold"></span>
+              <span class="mx-1">·</span>
+              <span id="selectedFlowerPoem" class="italic"></span>
+            </div>
+          </div>
+
+          <!-- Compact Customization Controls (Ribbon, Paper, Wrap, Rearrange, Replay) -->
+          <div class="rounded-2xl border p-2.5 sm:p-3 flex flex-col gap-2.5 transition-colors" id="customBox">
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <!-- Ribbon Swatches -->
+              <div class="flex items-center gap-2">
+                <span id="ribbonLabel" class="text-xs" style="color: #8C7044;">Kurdele</span>
+                <div id="ribbonSwatches" class="flex items-center gap-1.5"></div>
+              </div>
+
+              <!-- Paper Swatches -->
+              <div class="flex items-center gap-2">
+                <span id="paperLabel" class="text-xs" style="color: #8C7044;">Kağıt</span>
+                <div id="paperSwatches" class="flex items-center gap-1.5"></div>
+              </div>
+            </div>
+
+            <!-- Wrap Style & Arrangement Buttons -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" id="wrapControlRow" style="border-color: rgba(212,189,144,0.3);">
+              <div id="wrapOptions" class="flex items-center gap-1">
+                <!-- Bare, Linen, Blush -->
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button id="shuffleBtn" type="button" class="touch-key px-2.5 py-1 rounded-lg border text-xs transition-colors cursor-pointer flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="16 3 21 3 21 8"></polyline>
+                    <line x1="4" y1="20" x2="21" y2="3"></line>
+                    <polyline points="21 16 21 21 16 21"></polyline>
+                    <line x1="15" y1="15" x2="21" y2="21"></line>
+                    <line x1="4" y1="4" x2="9" y2="9"></line>
+                  </svg>
+                  <span id="shuffleLabel">Yeniden Düzenle</span>
+                </button>
+                <button id="replayBtn" type="button" class="touch-key px-2.5 py-1 rounded-lg border text-xs transition-colors cursor-pointer flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                  </svg>
+                  <span id="replayLabel">Yeniden Açtır</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Action Row: Edit + Download PNG -->
+          <div class="flex items-center gap-2">
+            <button id="editBackBtn" type="button" class="touch-key flex-1 py-2.5 px-3 rounded-xl border text-xs font-editorial uppercase tracking-[0.14em] transition-colors cursor-pointer flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+              <span id="editLabel">DÜZENLE</span>
+            </button>
+            <button id="downloadPngBtn" type="button" class="touch-key flex-[1.5] py-2.5 px-4 rounded-xl text-xs font-editorial uppercase tracking-[0.14em] font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm" style="background: linear-gradient(180deg, #D5BC8C 0%, #C0A36E 100%); color: #FFFFFF;">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span id="downloadLabel">PNG İNDİR</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Subtle Keyboard Shortcut Caption -->
+    <p id="footerCaption" class="mt-2.5 text-xs text-[var(--muted-foreground,#75654E)] text-center max-w-[440px]">
+      Klavyenizle yazabilir, Space ile cipso ekleyebilir, Enter ile buketi tamamlayabilirsiniz.
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. I18N & CONSTANTS
+      // =========================================================================
+      const MAX_CHARS = 18;
+
+      const I18N = {
+        tr: {
+          title: 'BİR İSİM YAZ',
+          placeholder: '[İSİM_YAZ]',
+          tapHint: 'BUKET İÇİN HARFLERE DOKUN',
+          ok: 'TAMAM',
+          edit: 'DÜZENLE',
+          download: 'PNG İNDİR',
+          shuffle: 'Yeniden Düzenle',
+          replay: 'Yeniden Açtır',
+          reset: 'Temizle',
+          spaceKey: 'BOŞLUK · CİPSO',
+          dedicationPlaceholder: 'Buket notu ekle (isteğe bağlı)...',
+          defaultDedication: 'İsminle açan özel buket',
+          flowerLegendTitle: 'Buketindeki Çiçekler',
+          ribbonLabel: 'Kurdele',
+          paperLabel: 'Kağıt',
+          wrapBare: 'Sade',
+          wrapLinen: 'Keten',
+          wrapBlush: 'Pudra Tül',
+          soundOn: 'Ses Açık',
+          soundOff: 'Sessiz',
+          footerCaption: 'Klavyenizle yazabilir, Space ile cipso ekleyebilir, Enter ile buketi tamamlayabilirsiniz.',
+          exportSubtitle: 'İSİM BUKETİ · NAME IN BLOOM',
+          stemUnit: 'dal',
+          maxReached: 'Maksimum 18 karakter'
+        },
+        en: {
+          title: 'TYPE A NAME',
+          placeholder: '[USER_NAME]',
+          tapHint: 'TAP LETTERS TO GROW A BOUQUET',
+          ok: 'OK',
+          edit: 'EDIT',
+          download: 'DOWNLOAD PNG',
+          shuffle: 'Rearrange',
+          replay: 'Replay Bloom',
+          reset: 'Clear',
+          spaceKey: "SPACE · BABY'S BREATH",
+          dedicationPlaceholder: 'Add a personal note (optional)...',
+          defaultDedication: 'A custom bouquet grown from your name',
+          flowerLegendTitle: 'Flowers in Your Bouquet',
+          ribbonLabel: 'Ribbon',
+          paperLabel: 'Paper',
+          wrapBare: 'Bare',
+          wrapLinen: 'Linen',
+          wrapBlush: 'Blush Tulle',
+          soundOn: 'Sound On',
+          soundOff: 'Muted',
+          footerCaption: "Type on your keyboard, press Space for baby's breath, or Enter to finish.",
+          exportSubtitle: 'NAME IN BLOOM · BOTANICAL EDITION',
+          stemUnit: 'stems',
+          maxReached: 'Maximum 18 characters'
+        }
+      };
+
+      const KEYBOARD_LAYOUTS = {
+        tr: {
+          row1: ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Ğ', 'Ü'],
+          row2: ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ş', 'İ'],
+          row3: ['Z', 'X', 'C', 'V', 'B', 'N', 'M', 'Ö', 'Ç']
+        },
+        en: {
+          row1: ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+          row2: ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+          row3: ['Z', 'X', 'C', 'V', 'B', 'N', 'M']
+        }
+      };
+
+      const RIBBON_THEMES = [
+        { id: 'champagne', nameTR: 'Şampanya Altın', nameEN: 'Champagne Gold', light: '#F2E5C6', mid: '#DEC79A', dark: '#B69963', edge: '#9D7F49' },
+        { id: 'blush', nameTR: 'Pudra Pembe', nameEN: 'Blush Pink', light: '#F4D5DC', mid: '#E3A9B4', dark: '#BF7D8B', edge: '#9E5F6D' },
+        { id: 'sage', nameTR: 'Adaçayı', nameEN: 'Sage Silk', light: '#D5E0CF', mid: '#9FB398', dark: '#768B70', edge: '#5A6E55' },
+        { id: 'burgundy', nameTR: 'Bordo Kadife', nameEN: 'Velvet Wine', light: '#B86A7A', mid: '#8F3F52', dark: '#682837', edge: '#4B1925' },
+        { id: 'pearl', nameTR: 'İnci Krem', nameEN: 'Pearl Ivory', light: '#FBF8F0', mid: '#EAE2D2', dark: '#C8BCA6', edge: '#A89A82' }
+      ];
+
+      const PAPER_THEMES = [
+        {
+          id: 'porcelain',
+          nameTR: 'Beyaz Porselen',
+          nameEN: 'Porcelain White',
+          bg: '#FFFFFF',
+          cardBorder: '#EAE1CE',
+          title: '#9A7D4E',
+          subtitle: '#B8A37E',
+          muted: '#9E8459',
+          strong: '#7E653E',
+          corner: 'rgba(182,155,108,0.55)',
+          panelBg: 'rgba(252,249,242,0.85)',
+          panelBorder: '#E5D5B6',
+          grainAlpha: 0.015,
+          isDark: false
+        },
+        {
+          id: 'cream',
+          nameTR: 'Sıcak Krem',
+          nameEN: 'Warm Cream',
+          bg: '#FBF6EC',
+          cardBorder: '#E4D4B5',
+          title: '#8F7143',
+          subtitle: '#AB936A',
+          muted: '#94794E',
+          strong: '#6F5632',
+          corner: 'rgba(168,140,94,0.62)',
+          panelBg: 'rgba(255,253,247,0.75)',
+          panelBorder: '#DFCCA8',
+          grainAlpha: 0.022,
+          isDark: false
+        },
+        {
+          id: 'herbarium',
+          nameTR: 'Gece Herbaryumu',
+          nameEN: 'Night Herbarium',
+          bg: '#1E2220',
+          cardBorder: '#3B423D',
+          title: '#DFC694',
+          subtitle: '#C2AD84',
+          muted: '#BBA782',
+          strong: '#EAD7B0',
+          corner: 'rgba(218,193,142,0.48)',
+          panelBg: 'rgba(38,43,40,0.88)',
+          panelBorder: '#434B45',
+          grainAlpha: 0.024,
+          isDark: true
+        }
+      ];
+
+      // 32 Letters + SPACE (' ') curated botanical species
+      const SPECIES = {
+        A: {
+          archetype: 'poppy', variant: 'anemone', heightTier: 'focal',
+          nameTR: 'Anemon', nameEN: 'Anemone',
+          meaningTR: 'İçtenlik ve korunmuş sevgi', meaningEN: 'Sincerity & anticipation',
+          palette: { outer: '#FBF5F2', mid: '#F0D5D8', inner: '#DA9CA6', rim: '#BA7582', center: '#352D35', accent: '#E8C56E', stem: '#6E8868', leaf: '#7D9975' }
+        },
+        B: {
+          archetype: 'peony', variant: 'begonia', heightTier: 'focal',
+          nameTR: 'Begonya', nameEN: 'Begonia',
+          meaningTR: 'Sıcak nezaket ve zarif düşünce', meaningEN: 'Warm kindness & thoughtfulness',
+          palette: { outer: '#FCE4DC', mid: '#F2B5A7', inner: '#DF8777', rim: '#BC6658', center: '#E7BD65', accent: '#F8DF9C', stem: '#728B6B', leaf: '#7F9B76' }
+        },
+        C: {
+          archetype: 'lily', variant: 'clematis', heightTier: 'mid',
+          nameTR: 'Klematis', nameEN: 'Clematis',
+          meaningTR: 'Zarif zeka ve sanatsal ruh', meaningEN: 'Graceful ingenuity & artistry',
+          palette: { outer: '#EFE6F3', mid: '#CEB4D8', inner: '#A884B8', rim: '#876599', center: '#E8D58E', accent: '#F7EBB8', stem: '#6E8667', leaf: '#7C9674' }
+        },
+        'Ç': {
+          archetype: 'tulip', variant: 'crocus', heightTier: 'mid',
+          nameTR: 'Çiğdem', nameEN: 'Crocus',
+          meaningTR: 'Neşe ve baharın ilk ışığı', meaningEN: 'Joy & first light of spring',
+          palette: { outer: '#FDF1C8', mid: '#F4D37B', inner: '#DDA944', rim: '#BD862A', center: '#E99838', accent: '#FCE69B', stem: '#78926E', leaf: '#6E8864' }
+        },
+        D: {
+          archetype: 'dahlia', variant: 'dahlia', heightTier: 'focal',
+          nameTR: 'Dahlia', nameEN: 'Dahlia',
+          meaningTR: 'İçsel güç ve sarsılmaz zarafet', meaningEN: 'Inner strength & quiet dignity',
+          palette: { outer: '#FADFD5', mid: '#EAA996', inner: '#D37D6A', rim: '#AF5E4E', center: '#DFB165', accent: '#F5D69B', stem: '#6E8769', leaf: '#7A9673' }
+        },
+        E: {
+          archetype: 'rose', variant: 'eustoma', heightTier: 'focal',
+          nameTR: 'Eustoma', nameEN: 'Lisianthus',
+          meaningTR: 'Derin hayranlık ve minnettarlık', meaningEN: 'Appreciation & gentle charm',
+          palette: { outer: '#FDF1F4', mid: '#F4CED8', inner: '#DF9CAE', rim: '#BE7A8D', center: '#C9C98E', accent: '#EBE3A8', stem: '#7A9376', leaf: '#85A081' }
+        },
+        F: {
+          archetype: 'bellCluster', variant: 'freesia', heightTier: 'tall',
+          nameTR: 'Frezya', nameEN: 'Freesia',
+          meaningTR: 'Masum güven ve tatlı dostluk', meaningEN: 'Innocence & sweet friendship',
+          palette: { outer: '#FEF9DE', mid: '#F5E19A', inner: '#E1BF5E', rim: '#C49F41', center: '#D49A3E', accent: '#FCF2BE', stem: '#7A9371', leaf: '#6F8967' }
+        },
+        G: {
+          archetype: 'rose', variant: 'gardenRose', heightTier: 'focal',
+          nameTR: 'Gül', nameEN: 'Garden Rose',
+          meaningTR: 'Zamansız aşk ve şefkat', meaningEN: 'Timeless love & affection',
+          palette: { outer: '#F8DFE3', mid: '#E8A8B5', inner: '#CA7487', rim: '#A55669', center: '#B55B70', accent: '#F2CAD2', stem: '#6C8565', leaf: '#789470' }
+        },
+        'Ğ': {
+          archetype: 'cherryBlossom', variant: 'bridal', heightTier: 'tall',
+          nameTR: 'Gelin Çiçeği', nameEN: 'Bridal Wreath',
+          meaningTR: 'Duru zarafet ve dingin mutluluk', meaningEN: 'Pure grace & serene joy',
+          palette: { outer: '#FDFBF8', mid: '#F4E6DF', inner: '#E5C6BE', rim: '#C7A299', center: '#E5C37A', accent: '#FAF0CA', stem: '#7D8B74', leaf: '#889E7E' }
+        },
+        H: {
+          archetype: 'poppy', variant: 'hibiscus', heightTier: 'focal',
+          nameTR: 'Hibiskus', nameEN: 'Hibiscus',
+          meaningTR: 'İnce güzellik ve sıcak enerji', meaningEN: 'Delicate beauty & warm light',
+          palette: { outer: '#FBE0D4', mid: '#EEA790', inner: '#D5755F', rim: '#B25845', center: '#9C3B36', accent: '#F3D27E', stem: '#6D8867', leaf: '#7A9773' }
+        },
+        I: {
+          archetype: 'hydrangea', variant: 'pelargonium', heightTier: 'mid',
+          nameTR: 'Itır', nameEN: 'Pelargonium',
+          meaningTR: 'Samimiyet ve huzurlu yuva', meaningEN: 'Warm comfort & gentle devotion',
+          palette: { outer: '#F7E3E8', mid: '#DFB0BE', inner: '#BD798F', rim: '#9C5B71', center: '#EFE0BC', accent: '#8E435A', stem: '#728B6D', leaf: '#7E9977' }
+        },
+        'İ': {
+          archetype: 'calla', variant: 'iris', heightTier: 'tall',
+          nameTR: 'İris', nameEN: 'Iris',
+          meaningTR: 'Bilgelik, umut ve ilham', meaningEN: 'Wisdom, hope & inspiration',
+          palette: { outer: '#ECECF8', mid: '#C1C2E4', inner: '#8E90C4', rim: '#6C6EA3', center: '#E3B959', accent: '#F7DC88', stem: '#728C6E', leaf: '#688263' }
+        },
+        J: {
+          archetype: 'cherryBlossom', variant: 'sakura', heightTier: 'tall',
+          nameTR: 'Japon Kirazı', nameEN: 'Cherry Blossom',
+          meaningTR: 'Anın kıymeti ve incelik', meaningEN: 'Fleeting beauty & renewal',
+          palette: { outer: '#FEF5F7', mid: '#F9D6E0', inner: '#EAAAB9', rim: '#CB8698', center: '#DF959E', accent: '#F3D58E', stem: '#7E6A5E', leaf: '#829A77' }
+        },
+        K: {
+          archetype: 'peony', variant: 'camellia', heightTier: 'focal',
+          nameTR: 'Kamelya', nameEN: 'Camellia',
+          meaningTR: 'Hayranlık ve asil bağlılık', meaningEN: 'Admiration & noble devotion',
+          palette: { outer: '#FADFE5', mid: '#E9AAB8', inner: '#C9788B', rim: '#A3586A', center: '#E7C475', accent: '#F5DEA2', stem: '#688263', leaf: '#5F7C5A' }
+        },
+        L: {
+          archetype: 'lavender', variant: 'lavender', heightTier: 'tall',
+          nameTR: 'Lavanta', nameEN: 'Lavender',
+          meaningTR: 'Sükunet, huzur ve sadakat', meaningEN: 'Serenity, calm & devotion',
+          palette: { outer: '#E8E0F2', mid: '#BEAFDA', inner: '#917EB6', rim: '#715E96', center: '#C8BBDF', accent: '#806CA6', stem: '#7D9278', leaf: '#8CA186' }
+        },
+        M: {
+          archetype: 'cherryBlossom', variant: 'magnolia', heightTier: 'mid',
+          nameTR: 'Manolya', nameEN: 'Magnolia',
+          meaningTR: 'Asalet, sabır ve incelik', meaningEN: 'Nobility & enduring grace',
+          palette: { outer: '#FDFBF7', mid: '#F7EAEB', inner: '#E2BBC1', rim: '#C2939B', center: '#DFBC74', accent: '#F6E2AD', stem: '#7B6B5C', leaf: '#6F8968' }
+        },
+        N: {
+          archetype: 'daisy', variant: 'daffodil', heightTier: 'mid',
+          nameTR: 'Nergis', nameEN: 'Daffodil',
+          meaningTR: 'Yenilenme ve parlak yarınlar', meaningEN: 'Renewal & bright horizons',
+          palette: { outer: '#FEFCF2', mid: '#F7EED4', inner: '#EAD7A3', rim: '#CEB678', center: '#E2AF47', accent: '#F7D77E', stem: '#748F6C', leaf: '#6B8562' }
+        },
+        O: {
+          archetype: 'orchid', variant: 'orchid', heightTier: 'mid',
+          nameTR: 'Orkide', nameEN: 'Orchid',
+          meaningTR: 'Nadir zarafet ve incelik', meaningEN: 'Rare beauty & refinement',
+          palette: { outer: '#FCF9FA', mid: '#F5E4E9', inner: '#E4BDC8', rim: '#C596A4', center: '#CA7A8C', accent: '#E8C57B', stem: '#6E8869', leaf: '#75906F' }
+        },
+        'Ö': {
+          archetype: 'dahlia', variant: 'immortelle', heightTier: 'mid',
+          nameTR: 'Ölmez Çiçek', nameEN: 'Immortelle',
+          meaningTR: 'Unutulmayan anılar ve ölümsüz bağ', meaningEN: 'Everlasting memory & devotion',
+          palette: { outer: '#FCF2DC', mid: '#EED29B', inner: '#D4A85E', rim: '#B4883E', center: '#C3833E', accent: '#F8E3B2', stem: '#7B8E71', leaf: '#899C7F' }
+        },
+        P: {
+          archetype: 'daisy', variant: 'daisy', heightTier: 'mid',
+          nameTR: 'Papatya', nameEN: 'Chamomile',
+          meaningTR: 'Sadelik, saflık ve neşe', meaningEN: 'Simplicity, purity & cheer',
+          palette: { outer: '#FFFFFF', mid: '#F6F1E6', inner: '#EAE0CA', rim: '#CFC2A6', center: '#DFA747', accent: '#F5D37E', stem: '#75906D', leaf: '#839D7B' }
+        },
+        Q: {
+          archetype: 'calla', variant: 'calla', heightTier: 'tall',
+          nameTR: 'Kala Zambağı', nameEN: 'Calla Lily',
+          meaningTR: 'Saf ihtişam ve duru çizgi', meaningEN: 'Magnificence & pure poise',
+          palette: { outer: '#FDFBF6', mid: '#F3EAD7', inner: '#E1D0B0', rim: '#C2AD89', center: '#E0BA60', accent: '#F5DC93', stem: '#6E8A6A', leaf: '#7C9878' }
+        },
+        R: {
+          archetype: 'peony', variant: 'ranunculus', heightTier: 'focal',
+          nameTR: 'Ranunkül', nameEN: 'Ranunculus',
+          meaningTR: 'Büyüleyici çekicilik ve ışıltı', meaningEN: 'Radiant charm & enchantment',
+          palette: { outer: '#FDECE0', mid: '#F7C9AC', inner: '#E49E7B', rim: '#C47B59', center: '#C57F56', accent: '#FBE0C6', stem: '#6E8968', leaf: '#7C9674' }
+        },
+        S: {
+          archetype: 'sunflower', variant: 'sunflower', heightTier: 'focal',
+          nameTR: 'Ayçiçeği', nameEN: 'Sunflower',
+          meaningTR: 'Güneş gibi sıcaklık ve sadakat', meaningEN: 'Warmth, light & loyalty',
+          palette: { outer: '#FEF0BF', mid: '#F5D171', inner: '#DFA43A', rim: '#BD8426', center: '#5C4434', accent: '#8F6B4E', stem: '#6A835F', leaf: '#748E68' }
+        },
+        'Ş': {
+          archetype: 'peony', variant: 'peony', heightTier: 'focal',
+          nameTR: 'Şakayık', nameEN: 'Peony',
+          meaningTR: 'Romantizm, şans ve zarif bolluk', meaningEN: 'Romance, good fortune & grace',
+          palette: { outer: '#FCEAF0', mid: '#F4C6D4', inner: '#DF94AA', rim: '#BE7088', center: '#E9C878', accent: '#F8E3AA', stem: '#708A6A', leaf: '#7D9876' }
+        },
+        T: {
+          archetype: 'tulip', variant: 'tulip', heightTier: 'tall',
+          nameTR: 'Lale', nameEN: 'Tulip',
+          meaningTR: 'Derin ve kusursuz sevgi', meaningEN: 'Perfect, deep affection',
+          palette: { outer: '#FBE3E5', mid: '#EEB0B9', inner: '#D57D8B', rim: '#B45E6C', center: '#DFB674', accent: '#F6DCA3', stem: '#6C8767', leaf: '#769270' }
+        },
+        U: {
+          archetype: 'hydrangea', variant: 'forgetmenot', heightTier: 'mid',
+          nameTR: 'Unutma Beni', nameEN: 'Forget-Me-Not',
+          meaningTR: 'Gerçek hatıra ve sadık kalp', meaningEN: 'True remembrance & faithfulness',
+          palette: { outer: '#ECF4FB', mid: '#C1DCF0', inner: '#8AB5D8', rim: '#6893B8', center: '#E7C35E', accent: '#FAF8EE', stem: '#738D6E', leaf: '#829B7B' }
+        },
+        'Ü': {
+          archetype: 'lavender', variant: 'muscari', heightTier: 'tall',
+          nameTR: 'Üzüm Sümbülü', nameEN: 'Muscari',
+          meaningTR: 'Sakin güven ve incelikli derinlik', meaningEN: 'Quiet trust & gentle depth',
+          palette: { outer: '#E5ECF9', mid: '#B3C4E8', inner: '#7B93CA', rim: '#5B72AA', center: '#F2F5FC', accent: '#98ACE0', stem: '#718A6B', leaf: '#6A8363' }
+        },
+        V: {
+          archetype: 'bellCluster', variant: 'lilyOfValley', heightTier: 'tall',
+          nameTR: 'Vadi Zambağı', nameEN: 'Lily of the Valley',
+          meaningTR: 'Mutluluğun dönüşü ve tevazu', meaningEN: 'Return of happiness & humility',
+          palette: { outer: '#FFFFFF', mid: '#F4F5EE', inner: '#E1E5D8', rim: '#C2C9B7', center: '#D7DEC6', accent: '#EAEAD0', stem: '#75916D', leaf: '#6B8864' }
+        },
+        W: {
+          archetype: 'bellCluster', variant: 'wisteria', heightTier: 'tall',
+          nameTR: 'Mor Salkım', nameEN: 'Wisteria',
+          meaningTR: 'Şiirsel sevgi ve hoş karşılama', meaningEN: 'Poetic romance & welcome',
+          palette: { outer: '#F3ECF9', mid: '#D4BFEA', inner: '#AA8CC9', rim: '#876BA8', center: '#E5C98E', accent: '#C4AEE0', stem: '#7C7362', leaf: '#7A9372' }
+        },
+        X: {
+          archetype: 'daisy', variant: 'xeranthemum', heightTier: 'mid',
+          nameTR: 'Kserantemum', nameEN: 'Xeranthemum',
+          meaningTR: 'Sabırlı zarafet ve neşeli direnç', meaningEN: 'Patience & enduring grace',
+          palette: { outer: '#F4EAF5', mid: '#DBC0E0', inner: '#B891C2', rim: '#9670A1', center: '#DFB668', accent: '#F2D89A', stem: '#788E72', leaf: '#879B80' }
+        },
+        Y: {
+          archetype: 'cherryBlossom', variant: 'jasmine', heightTier: 'mid',
+          nameTR: 'Yasemin', nameEN: 'Jasmine',
+          meaningTR: 'Tatlı zarafet ve huzurlu esinti', meaningEN: 'Sweet grace & gentle elegance',
+          palette: { outer: '#FFFFFF', mid: '#FAF6E8', inner: '#EDE2C5', rim: '#CFC09E', center: '#E1B95C', accent: '#F6DC93', stem: '#708A68', leaf: '#7A9671' }
+        },
+        Z: {
+          archetype: 'lily', variant: 'lily', heightTier: 'focal',
+          nameTR: 'Zambak', nameEN: 'Stargazer Lily',
+          meaningTR: 'Duru asalet ve kalpten bağlılık', meaningEN: 'Devotion & refined majesty',
+          palette: { outer: '#FDF8F9', mid: '#F4D7DF', inner: '#DF9FB2', rim: '#BC778C', center: '#B35D73', accent: '#D6A650', stem: '#6E8867', leaf: '#7B9673' }
+        },
+        ' ': {
+          archetype: 'babysBreath', variant: 'babysBreath', heightTier: 'tall',
+          nameTR: 'Cipso', nameEN: "Baby's Breath",
+          meaningTR: 'Saf sevgi, masumiyet ve zarafet', meaningEN: 'Pure affection, lightness & grace',
+          palette: { outer: '#FFFFFF', mid: '#F6F7F2', inner: '#E5E8DD', rim: '#C7CEBC', center: '#E8D59B', accent: '#F6ECC4', stem: '#7C9376', leaf: '#8AA184' }
+        }
+      };
+
+      // =========================================================================
+      // 2. SEEDED PRNG & COLOR UTILITIES
+      // =========================================================================
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function hashString(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      function makeChampagnePalette() {
+        return {
+          outer: '#FAF5E8',
+          mid: '#EFE3CA',
+          inner: '#DFCAA2',
+          rim: '#BFA77B',
+          center: '#D0B788',
+          accent: '#F7EBD1',
+          stem: '#DACBA9',
+          leaf: '#E2D4B5'
+        };
+      }
+
+      // =========================================================================
+      // 3. PROCEDURAL WATERCOLOR BOTANICAL PAINTER ENGINE
+      // =========================================================================
+      const SPEC_W = 360;
+      const SPEC_H = 520;
+      const STEM_BASE_X = 180;
+      const STEM_BASE_Y = 502;
+      const HEAD_CENTER_Y = 152;
+
+      function createOffscreen(w, h) {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        return c;
+      }
+
+      // Paint a multi-pass watercolor petal at origin (0, 0) pointing up along -Y
+      function paintWatercolorPetal(ctx, len, width, pal, rng, opts = {}) {
+        const wobble1 = (rng() - 0.5) * width * 0.14;
+        const wobble2 = (rng() - 0.5) * width * 0.14;
+        const tipPinch = opts.pointed ? 0.08 : opts.cupped ? 0.52 : 0.34;
+        const notch = opts.notched ? len * 0.05 : 0;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(
+          -width * 0.58 + wobble1, -len * 0.28,
+          -width * (0.52 + tipPinch * 0.22), -len * 0.78,
+          -width * tipPinch * 0.24, -len + notch * 0.3
+        );
+        if (opts.notched) {
+          ctx.quadraticCurveTo(0, -len + notch * 1.6, width * tipPinch * 0.24, -len + notch * 0.3);
+        } else if (opts.ruffled) {
+          ctx.quadraticCurveTo(-width * 0.1, -len * 1.03, 0, -len + len * 0.03);
+          ctx.quadraticCurveTo(width * 0.1, -len * 1.03, width * tipPinch * 0.24, -len + notch * 0.3);
+        } else {
+          ctx.quadraticCurveTo(0, -len * (opts.pointed ? 1.04 : 1.02), width * tipPinch * 0.24, -len + notch * 0.3);
+        }
+        ctx.bezierCurveTo(
+          width * (0.52 + tipPinch * 0.22), -len * 0.78,
+          width * 0.58 + wobble2, -len * 0.28,
+          0, 0
+        );
+        ctx.closePath();
+
+        // Soft bleed halo
+        if (!opts.noHalo) {
+          ctx.save();
+          ctx.strokeStyle = hexToRgba(pal.mid, 0.16);
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Watercolor base wash gradient
+        const grad = ctx.createRadialGradient(0, -len * 0.08, len * 0.04, 0, -len * 0.52, len * 0.96);
+        if (opts.invertGrad) {
+          grad.addColorStop(0, hexToRgba(pal.outer, opts.alpha ?? 0.88));
+          grad.addColorStop(0.55, hexToRgba(pal.mid, opts.alpha ?? 0.85));
+          grad.addColorStop(1, hexToRgba(pal.inner, (opts.alpha ?? 0.88) * 0.94));
+        } else {
+          grad.addColorStop(0, hexToRgba(pal.inner, opts.alpha ?? 0.92));
+          grad.addColorStop(0.52, hexToRgba(pal.mid, opts.alpha ?? 0.84));
+          grad.addColorStop(1, hexToRgba(pal.outer, (opts.alpha ?? 0.9) * 0.95));
+        }
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Internal watercolor pigment mottling clipped inside petal
+        ctx.save();
+        ctx.clip();
+        for (let m = 0; m < 2; m++) {
+          const mx = (rng() - 0.5) * width * 0.36;
+          const my = -len * (0.28 + rng() * 0.45);
+          const mr = len * (0.22 + rng() * 0.16);
+          const mGrad = ctx.createRadialGradient(mx, my, 1, mx, my, mr);
+          mGrad.addColorStop(0, hexToRgba(m === 0 ? pal.outer : pal.inner, 0.22));
+          mGrad.addColorStop(1, hexToRgba(pal.mid, 0));
+          ctx.fillStyle = mGrad;
+          ctx.beginPath();
+          ctx.arc(mx, my, mr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Delicate botanical veins
+        const veinCount = opts.veins ?? 3;
+        ctx.strokeStyle = hexToRgba(pal.rim, opts.veinAlpha ?? 0.16);
+        ctx.lineWidth = 0.85;
+        for (let v = 0; v < veinCount; v++) {
+          const frac = veinCount === 1 ? 0 : (v / (veinCount - 1) - 0.5);
+          ctx.beginPath();
+          ctx.moveTo(0, -len * 0.04);
+          ctx.quadraticCurveTo(
+            frac * width * 0.32,
+            -len * 0.46,
+            frac * width * 0.44,
+            -len * (0.82 - Math.abs(frac) * 0.16)
+          );
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Dried wet-edge watercolor rim
+        ctx.strokeStyle = hexToRgba(pal.rim, opts.rimAlpha ?? 0.28);
+        ctx.lineWidth = opts.rimWidth ?? 1.15;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // Draw a soft watercolor leaf along local X/Y
+      function paintWatercolorLeaf(ctx, x, y, angle, len, wid, pal, rng, serrated = false) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        if (serrated) {
+          const steps = 4;
+          for (let s = 1; s <= steps; s++) {
+            const t = s / steps;
+            const lx = -wid * Math.sin(t * Math.PI) * 0.65;
+            const ly = -len * t;
+            ctx.lineTo(lx - 1.5, ly + 3);
+            ctx.lineTo(lx, ly);
+          }
+          ctx.lineTo(0, -len);
+          for (let s = steps; s >= 1; s--) {
+            const t = s / steps;
+            const rx = wid * Math.sin(t * Math.PI) * 0.65;
+            const ry = -len * t;
+            ctx.lineTo(rx, ry);
+            ctx.lineTo(rx + 1.5, ry + 3);
+          }
+        } else {
+          ctx.bezierCurveTo(-wid * 0.72, -len * 0.3, -wid * 0.45, -len * 0.78, 0, -len);
+          ctx.bezierCurveTo(wid * 0.45, -len * 0.78, wid * 0.72, -len * 0.3, 0, 0);
+        }
+        ctx.closePath();
+
+        const g = ctx.createLinearGradient(0, 0, 0, -len);
+        g.addColorStop(0, hexToRgba(pal.stem, 0.85));
+        g.addColorStop(0.55, hexToRgba(pal.leaf, 0.82));
+        g.addColorStop(1, hexToRgba(pal.leaf, 0.58));
+        ctx.fillStyle = g;
+        ctx.fill();
+
+        // Midrib vein
+        ctx.strokeStyle = hexToRgba(pal.stem, 0.38);
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(0, -2);
+        ctx.quadraticCurveTo((rng() - 0.5) * 3, -len * 0.5, 0, -len * 0.9);
+        ctx.stroke();
+
+        // Wet edge
+        ctx.strokeStyle = hexToRgba(pal.stem, 0.3);
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw organic watercolor stem from base to head
+      function paintStemWithLeaves(ctx, startX, startY, endX, endY, ctrlX, ctrlY, pal, rng, leafStyle = 'classic') {
+        ctx.save();
+        // Main stem stroke
+        const stemGrad = ctx.createLinearGradient(startX, startY, endX, endY);
+        stemGrad.addColorStop(0, hexToRgba(pal.stem, 0.72));
+        stemGrad.addColorStop(0.5, hexToRgba(pal.stem, 0.92));
+        stemGrad.addColorStop(1, hexToRgba(pal.leaf, 0.95));
+
+        ctx.strokeStyle = stemGrad;
+        ctx.lineWidth = leafStyle === 'woody' ? 3.8 : 4.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.quadraticCurveTo(ctrlX, ctrlY, endX, endY);
+        ctx.stroke();
+
+        // Subtle highlight edge along stem
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(startX - 1, startY);
+        ctx.quadraticCurveTo(ctrlX - 1, ctrlY, endX - 1, endY);
+        ctx.stroke();
+
+        const pointOnCurve = (t) => {
+          const mt = 1 - t;
+          return {
+            x: mt * mt * startX + 2 * mt * t * ctrlX + t * t * endX,
+            y: mt * mt * startY + 2 * mt * t * ctrlY + t * t * endY
+          };
+        };
+
+        if (leafStyle === 'lance') {
+          const p1 = pointOnCurve(0.28);
+          const p2 = pointOnCurve(0.42);
+          paintWatercolorLeaf(ctx, p1.x, p1.y, -0.38, 128, 22, pal, rng, false);
+          paintWatercolorLeaf(ctx, p2.x, p2.y, 0.34, 114, 20, pal, rng, false);
+        } else if (leafStyle === 'serrated') {
+          const p1 = pointOnCurve(0.45);
+          const p2 = pointOnCurve(0.62);
+          paintWatercolorLeaf(ctx, p1.x, p1.y, -0.82, 56, 26, pal, rng, true);
+          paintWatercolorLeaf(ctx, p2.x, p2.y, 0.78, 52, 24, pal, rng, true);
+        } else if (leafStyle === 'woody') {
+          const p1 = pointOnCurve(0.5);
+          paintWatercolorLeaf(ctx, p1.x, p1.y, 0.72, 46, 21, pal, rng, false);
+        } else if (leafStyle === 'fern') {
+          for (let i = 0; i < 3; i++) {
+            const p = pointOnCurve(0.36 + i * 0.14);
+            paintWatercolorLeaf(ctx, p.x, p.y, -0.78 + (i % 2) * 1.56, 44 - i * 4, 14, pal, rng, false);
+          }
+        } else {
+          const p1 = pointOnCurve(0.42);
+          const p2 = pointOnCurve(0.58);
+          paintWatercolorLeaf(ctx, p1.x, p1.y, -0.68, 60, 22, pal, rng, false);
+          paintWatercolorLeaf(ctx, p2.x, p2.y, 0.65, 54, 20, pal, rng, false);
+        }
+
+        ctx.restore();
+      }
+
+      function paintPollenDots(ctx, cx, cy, count, radius, color, rng, sizeMin = 1.4, sizeMax = 3.2) {
+        ctx.save();
+        for (let i = 0; i < count; i++) {
+          const a = rng() * Math.PI * 2;
+          const r = Math.sqrt(rng()) * radius;
+          const px = cx + Math.cos(a) * r;
+          const py = cy + Math.sin(a) * r;
+          ctx.fillStyle = hexToRgba(color, 0.55 + rng() * 0.4);
+          ctx.beginPath();
+          ctx.arc(px, py, sizeMin + rng() * (sizeMax - sizeMin), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Draw a complete flower species onto an offscreen canvas
+      function renderSpeciesCanvas(spec, overridePalette = null) {
+        const canvas = createOffscreen(SPEC_W, SPEC_H);
+        const ctx = canvas.getContext('2d');
+        const pal = overridePalette || spec.palette;
+        const rng = mulberry32(hashString((spec.variant || spec.archetype) + '_botanical'));
+
+        const headX = STEM_BASE_X + (rng() - 0.5) * 10;
+        const headY = HEAD_CENTER_Y + (spec.heightTier === 'tall' ? -14 : 6);
+        const ctrlX = STEM_BASE_X + (rng() - 0.5) * 26;
+        const ctrlY = (STEM_BASE_Y + headY) * 0.54;
+
+        // 1. Paint stem & foliage
+        let leafStyle = 'classic';
+        if (spec.archetype === 'tulip' || spec.archetype === 'calla' || spec.archetype === 'lavender') leafStyle = 'lance';
+        else if (spec.archetype === 'rose' || spec.archetype === 'peony' || spec.archetype === 'dahlia') leafStyle = 'serrated';
+        else if (spec.archetype === 'cherryBlossom') leafStyle = 'woody';
+        else if (spec.archetype === 'daisy' || spec.archetype === 'poppy') leafStyle = 'fern';
+
+        const stemEndY = spec.archetype === 'lavender' || spec.archetype === 'bellCluster' ? headY + 95 : headY + 26;
+        paintStemWithLeaves(ctx, STEM_BASE_X, STEM_BASE_Y, headX, stemEndY, ctrlX, ctrlY, pal, rng, leafStyle);
+
+        // 2. Paint flower head by archetype
+        ctx.save();
+        ctx.translate(headX, headY);
+
+        switch (spec.archetype) {
+          case 'rose': {
+            const rings = [
+              { count: 6, len: 74, wid: 64, offset: 0.25, alpha: 0.85 },
+              { count: 5, len: 58, wid: 54, offset: 0.72, alpha: 0.88 },
+              { count: 5, len: 43, wid: 40, offset: 1.15, alpha: 0.92 },
+              { count: 4, len: 28, wid: 27, offset: 1.65, alpha: 0.95 }
+            ];
+            rings.forEach((ring, ri) => {
+              for (let i = 0; i < ring.count; i++) {
+                const a = (i / ring.count) * Math.PI * 2 + ring.offset + (rng() - 0.5) * 0.14;
+                ctx.save();
+                ctx.translate(Math.cos(a) * (4 - ri), Math.sin(a) * (4 - ri) * 0.7);
+                ctx.rotate(a);
+                paintWatercolorPetal(ctx, ring.len, ring.wid, pal, rng, {
+                  cupped: true,
+                  ruffled: ri < 2,
+                  alpha: ring.alpha,
+                  rimAlpha: 0.26 + ri * 0.04,
+                  veins: 3
+                });
+                ctx.restore();
+              }
+            });
+            // Spiral rose heart
+            ctx.beginPath();
+            ctx.arc(0, 0, 15, 0, Math.PI * 2);
+            ctx.fillStyle = hexToRgba(pal.inner, 0.82);
+            ctx.fill();
+            ctx.strokeStyle = hexToRgba(pal.rim, 0.5);
+            ctx.lineWidth = 1.4;
+            for (let s = 0; s < 3; s++) {
+              ctx.beginPath();
+              ctx.arc(0, 0, 4 + s * 4.2, s * 1.1, s * 1.1 + Math.PI * 1.35);
+              ctx.stroke();
+            }
+            break;
+          }
+
+          case 'peony': {
+            // Outer lush guard petals
+            for (let i = 0; i < 8; i++) {
+              const a = (i / 8) * Math.PI * 2 + (rng() - 0.5) * 0.15;
+              ctx.save();
+              ctx.rotate(a);
+              paintWatercolorPetal(ctx, 82, 68, pal, rng, { ruffled: true, alpha: 0.82, veins: 4 });
+              ctx.restore();
+            }
+            // Mid ruffled pompon petals
+            for (let i = 0; i < 9; i++) {
+              const a = (i / 9) * Math.PI * 2 + 0.35 + (rng() - 0.5) * 0.18;
+              ctx.save();
+              ctx.translate(Math.cos(a) * 10, Math.sin(a) * 8);
+              ctx.rotate(a);
+              paintWatercolorPetal(ctx, 56, 52, pal, rng, { cupped: true, ruffled: true, alpha: 0.86, veins: 3 });
+              ctx.restore();
+            }
+            // Inner tight crown
+            for (let i = 0; i < 6; i++) {
+              const a = (i / 6) * Math.PI * 2 + 0.8;
+              ctx.save();
+              ctx.translate(Math.cos(a) * 5, Math.sin(a) * 5);
+              ctx.rotate(a);
+              paintWatercolorPetal(ctx, 34, 34, pal, rng, { cupped: true, alpha: 0.9, veins: 2 });
+              ctx.restore();
+            }
+            paintPollenDots(ctx, 0, 0, 14, 12, pal.accent, rng, 1.8, 3.3);
+            break;
+          }
+
+          case 'tulip': {
+            ctx.translate(0, 26);
+            // Back center petal
+            ctx.save();
+            paintWatercolorPetal(ctx, 118, 72, pal, rng, { cupped: true, alpha: 0.88, veins: 4 });
+            ctx.restore();
+            // Left cupped petal
+            ctx.save();
+            ctx.translate(-8, 4);
+            ctx.rotate(-0.24);
+            paintWatercolorPetal(ctx, 112, 64, pal, rng, { cupped: true, alpha: 0.9, veins: 4 });
+            ctx.restore();
+            // Right cupped petal
+            ctx.save();
+            ctx.translate(8, 4);
+            ctx.rotate(0.24);
+            paintWatercolorPetal(ctx, 112, 64, pal, rng, { cupped: true, alpha: 0.9, veins: 4 });
+            ctx.restore();
+            // Front center overlapping petal
+            ctx.save();
+            ctx.translate(0, 8);
+            paintWatercolorPetal(ctx, 102, 62, pal, rng, { cupped: true, alpha: 0.92, rimAlpha: 0.32, veins: 4 });
+            ctx.restore();
+            // Calyx base
+            ctx.fillStyle = hexToRgba(pal.stem, 0.85);
+            ctx.beginPath();
+            ctx.ellipse(0, 6, 14, 7, 0, 0, Math.PI * 2);
+            ctx.fill();
+            break;
+          }
+
+          case 'daisy': {
+            const isDaffodil = spec.variant === 'daffodil';
+            const petalCount = isDaffodil ? 6 : 16;
+            const pLen = isDaffodil ? 78 : 82;
+            const pWid = isDaffodil ? 44 : 22;
+            for (let i = 0; i < petalCount; i++) {
+              const a = (i / petalCount) * Math.PI * 2 + (rng() - 0.5) * 0.08;
+              ctx.save();
+              ctx.rotate(a);
+              paintWatercolorPetal(ctx, pLen + (rng() - 0.5) * 7, pWid, pal, rng, {
+                pointed: isDaffodil,
+                notched: !isDaffodil,
+                alpha: 0.88,
+                veins: isDaffodil ? 3 : 2
+              });
+              ctx.restore();
+            }
+            // Center disk / corona
+            if (isDaffodil) {
+              ctx.beginPath();
+              ctx.arc(0, 0, 27, 0, Math.PI * 2);
+              const cg = ctx.createRadialGradient(0, 0, 4, 0, 0, 27);
+              cg.addColorStop(0, hexToRgba(pal.center, 0.95));
+              cg.addColorStop(1, hexToRgba(pal.accent, 0.88));
+              ctx.fillStyle = cg;
+              ctx.fill();
+              ctx.strokeStyle = hexToRgba(pal.rim, 0.48);
+              ctx.lineWidth = 1.6;
+              ctx.stroke();
+              paintPollenDots(ctx, 0, 0, 12, 12, pal.outer, rng, 1.5, 2.5);
+            } else {
+              const dg = ctx.createRadialGradient(-4, -4, 3, 0, 0, 26);
+              dg.addColorStop(0, hexToRgba(pal.accent, 0.95));
+              dg.addColorStop(1, hexToRgba(pal.center, 0.95));
+              ctx.beginPath();
+              ctx.arc(0, 0, 25, 0, Math.PI * 2);
+              ctx.fillStyle = dg;
+              ctx.fill();
+              ctx.strokeStyle = hexToRgba(pal.rim, 0.36);
+              ctx.lineWidth = 1.2;
+              ctx.stroke();
+              paintPollenDots(ctx, 0, 0, 26, 21, pal.rim, rng, 1.1, 2.1);
+            }
+            break;
+          }
+
+          case 'sunflower': {
+            // Double row golden ray petals
+            for (let layer = 0; layer < 2; layer++) {
+              const count = 18;
+              for (let i = 0; i < count; i++) {
+                const a = (i / count) * Math.PI * 2 + layer * 0.17 + (rng() - 0.5) * 0.06;
+                ctx.save();
+                ctx.rotate(a);
+                paintWatercolorPetal(ctx, layer === 0 ? 92 : 80, layer === 0 ? 22 : 20, pal, rng, {
+                  pointed: true,
+                  alpha: layer === 0 ? 0.85 : 0.9,
+                  veins: 2
+                });
+                ctx.restore();
+              }
+            }
+            // Textured espresso seed disk
+            const sg = ctx.createRadialGradient(-5, -5, 4, 0, 0, 36);
+            sg.addColorStop(0, hexToRgba(pal.accent, 0.95));
+            sg.addColorStop(0.55, hexToRgba(pal.center, 0.96));
+            sg.addColorStop(1, hexToRgba(pal.center, 0.98));
+            ctx.beginPath();
+            ctx.arc(0, 0, 35, 0, Math.PI * 2);
+            ctx.fillStyle = sg;
+            ctx.fill();
+            paintPollenDots(ctx, 0, 0, 48, 31, pal.outer, rng, 1.1, 2.2);
+            paintPollenDots(ctx, 0, 0, 28, 22, pal.accent, rng, 1.2, 2.4);
+            break;
+          }
+
+          case 'lily': {
+            // 6 star-shaped recurved petals (back 3 + front 3)
+            for (let layer = 0; layer < 2; layer++) {
+              for (let i = 0; i < 3; i++) {
+                const a = (i / 3) * Math.PI * 2 + layer * (Math.PI / 3) - Math.PI / 6;
+                ctx.save();
+                ctx.rotate(a);
+                paintWatercolorPetal(ctx, layer === 0 ? 96 : 90, layer === 0 ? 44 : 42, pal, rng, {
+                  pointed: true,
+                  alpha: 0.9,
+                  rimAlpha: 0.3,
+                  veins: 3
+                });
+                // Midrib ridge
+                ctx.strokeStyle = hexToRgba(pal.inner, 0.45);
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(0, -8);
+                ctx.lineTo(0, -74);
+                ctx.stroke();
+                ctx.restore();
+              }
+            }
+            // Throat speckles
+            paintPollenDots(ctx, 0, 0, 26, 30, pal.center, rng, 1.2, 2.3);
+            // Long arching stamens with anthers
+            for (let s = 0; s < 5; s++) {
+              const sa = (s / 5) * Math.PI * 2 + 0.3;
+              const sx = Math.cos(sa) * 32;
+              const sy = Math.sin(sa) * 30;
+              ctx.strokeStyle = hexToRgba(pal.stem, 0.75);
+              ctx.lineWidth = 1.3;
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.quadraticCurveTo(sx * 0.5, sy * 0.4 - 6, sx, sy);
+              ctx.stroke();
+              ctx.save();
+              ctx.translate(sx, sy);
+              ctx.rotate(sa + 0.6);
+              ctx.fillStyle = hexToRgba(pal.accent, 0.95);
+              ctx.beginPath();
+              ctx.ellipse(0, 0, 5.2, 2.4, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+            break;
+          }
+
+          case 'lavender': {
+            const isMuscari = spec.variant === 'muscari';
+            const rows = isMuscari ? 9 : 11;
+            for (let r = 0; r < rows; r++) {
+              const ty = 85 - r * 14.5;
+              const spread = isMuscari ? Math.sin((r / rows) * Math.PI * 0.88) * 20 + 6 : 16 - r * 0.6;
+              const cols = r === rows - 1 ? 1 : 3;
+              for (let c = 0; c < cols; c++) {
+                const fx = cols === 1 ? 0 : (c - 1) * spread * 0.58 + (rng() - 0.5) * 5;
+                const fy = ty + (rng() - 0.5) * 5;
+                const sz = (isMuscari ? 9.5 : 8.5) * (1 - r * 0.035);
+                ctx.save();
+                ctx.translate(fx, fy);
+                ctx.rotate((c - 1) * 0.35 + (rng() - 0.5) * 0.2);
+                if (isMuscari) {
+                  ctx.beginPath();
+                  ctx.arc(0, 0, sz, 0, Math.PI * 2);
+                  const mg = ctx.createRadialGradient(-2, -2, 1, 0, 0, sz);
+                  mg.addColorStop(0, hexToRgba(pal.outer, 0.95));
+                  mg.addColorStop(0.6, hexToRgba(pal.mid, 0.92));
+                  mg.addColorStop(1, hexToRgba(pal.inner, 0.94));
+                  ctx.fillStyle = mg;
+                  ctx.fill();
+                  ctx.strokeStyle = hexToRgba(pal.rim, 0.32);
+                  ctx.lineWidth = 0.9;
+                  ctx.stroke();
+                } else {
+                  paintWatercolorPetal(ctx, sz * 2.1, sz * 1.15, pal, rng, { alpha: 0.88, veins: 1, noHalo: true });
+                }
+                ctx.restore();
+              }
+            }
+            break;
+          }
+
+          case 'hydrangea': {
+            const florets = 17;
+            for (let i = 0; i < florets; i++) {
+              const angle = i * 2.39996; // golden angle phyllotaxis
+              const rad = Math.sqrt(i / florets) * 54;
+              const fx = Math.cos(angle) * rad;
+              const fy = Math.sin(angle) * rad * 0.86;
+              const fScale = 1 - (rad / 150);
+              ctx.save();
+              ctx.translate(fx, fy);
+              ctx.rotate(rng() * Math.PI);
+              const petals = spec.variant === 'forgetmenot' ? 5 : 4;
+              for (let p = 0; p < petals; p++) {
+                ctx.save();
+                ctx.rotate((p / petals) * Math.PI * 2);
+                paintWatercolorPetal(ctx, 21 * fScale, 17 * fScale, pal, rng, { alpha: 0.86, veins: 1, noHalo: true });
+                ctx.restore();
+              }
+              ctx.beginPath();
+              ctx.arc(0, 0, 4.2 * fScale, 0, Math.PI * 2);
+              ctx.fillStyle = hexToRgba(pal.center, 0.95);
+              ctx.fill();
+              ctx.restore();
+            }
+            break;
+          }
+
+          case 'dahlia': {
+            const tiers = [
+              { count: 16, len: 84, wid: 26, off: 0 },
+              { count: 14, len: 66, wid: 23, off: 0.22 },
+              { count: 10, len: 46, wid: 20, off: 0.45 },
+              { count: 7, len: 28, wid: 16, off: 0.1 }
+            ];
+            tiers.forEach((t, ti) => {
+              for (let i = 0; i < t.count; i++) {
+                const a = (i / t.count) * Math.PI * 2 + t.off + (rng() - 0.5) * 0.08;
+                ctx.save();
+                ctx.rotate(a);
+                paintWatercolorPetal(ctx, t.len, t.wid, pal, rng, {
+                  pointed: true,
+                  alpha: 0.86 + ti * 0.02,
+                  veins: 2,
+                  noHalo: ti > 1
+                });
+                ctx.restore();
+              }
+            });
+            ctx.beginPath();
+            ctx.arc(0, 0, 12, 0, Math.PI * 2);
+            ctx.fillStyle = hexToRgba(pal.center, 0.92);
+            ctx.fill();
+            paintPollenDots(ctx, 0, 0, 14, 10, pal.accent, rng, 1.2, 2.2);
+            break;
+          }
+
+          case 'orchid': {
+            // Top dorsal sepal
+            ctx.save();
+            paintWatercolorPetal(ctx, 76, 46, pal, rng, { cupped: true, alpha: 0.88, veins: 3 });
+            ctx.restore();
+            // Lower two lateral sepals
+            [-0.78, 0.78].forEach((ang) => {
+              ctx.save();
+              ctx.rotate(ang + Math.PI);
+              paintWatercolorPetal(ctx, 68, 42, pal, rng, { pointed: true, alpha: 0.86, veins: 3 });
+              ctx.restore();
+            });
+            // Broad lateral wings
+            [-1.35, 1.35].forEach((ang) => {
+              ctx.save();
+              ctx.rotate(ang);
+              paintWatercolorPetal(ctx, 78, 68, pal, rng, { ruffled: true, alpha: 0.91, veins: 4 });
+              ctx.restore();
+            });
+            // Ornate center labellum (lip)
+            ctx.save();
+            ctx.translate(0, 10);
+            ctx.rotate(Math.PI);
+            paintWatercolorPetal(ctx, 38, 34, { ...pal, outer: pal.center, mid: pal.center, inner: pal.accent, rim: pal.rim }, rng, {
+              ruffled: true,
+              alpha: 0.95,
+              veins: 2
+            });
+            ctx.restore();
+            ctx.beginPath();
+            ctx.arc(0, 2, 7.5, 0, Math.PI * 2);
+            ctx.fillStyle = hexToRgba(pal.accent, 0.96);
+            ctx.fill();
+            break;
+          }
+
+          case 'poppy': {
+            // 6 large overlapping crepe-paper petals
+            for (let i = 0; i < 6; i++) {
+              const a = (i / 6) * Math.PI * 2 + (rng() - 0.5) * 0.14;
+              ctx.save();
+              ctx.rotate(a);
+              paintWatercolorPetal(ctx, 84, 72, pal, rng, {
+                cupped: true,
+                ruffled: true,
+                alpha: 0.82,
+                veins: 5
+              });
+              ctx.restore();
+            }
+            // Velvety dark center seed pod & delicate stamens
+            ctx.beginPath();
+            ctx.arc(0, 0, 19, 0, Math.PI * 2);
+            ctx.fillStyle = hexToRgba(pal.center, 0.92);
+            ctx.fill();
+            for (let s = 0; s < 22; s++) {
+              const sa = (s / 22) * Math.PI * 2;
+              const sr = 24 + (s % 2) * 5;
+              ctx.strokeStyle = hexToRgba(pal.center, 0.55);
+              ctx.lineWidth = 0.9;
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(sa) * 16, Math.sin(sa) * 16);
+              ctx.lineTo(Math.cos(sa) * sr, Math.sin(sa) * sr);
+              ctx.stroke();
+              ctx.fillStyle = hexToRgba(pal.accent, 0.9);
+              ctx.beginPath();
+              ctx.arc(Math.cos(sa) * sr, Math.sin(sa) * sr, 1.9, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            break;
+          }
+
+          case 'bellCluster': {
+            const isWisteria = spec.variant === 'wisteria';
+            const bells = isWisteria ? 11 : 6;
+            // Delicate arching side raceme
+            ctx.strokeStyle = hexToRgba(pal.stem, 0.82);
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(0, 96);
+            ctx.quadraticCurveTo(isWisteria ? 20 : -18, 22, isWisteria ? 34 : -26, -78);
+            ctx.stroke();
+
+            for (let b = 0; b < bells; b++) {
+              const t = b / Math.max(1, bells - 1);
+              const bx = isWisteria ? 30 * (1 - t * 0.8) + (b % 2 === 0 ? -12 : 12) : -24 + t * 24;
+              const by = -66 + t * 140;
+              const sc = isWisteria ? 0.58 + t * 0.36 : 0.72 + t * 0.25;
+              ctx.save();
+              ctx.translate(bx, by);
+              ctx.rotate(isWisteria ? (b % 2 === 0 ? 0.3 : -0.3) : 2.55);
+              ctx.scale(sc, sc);
+              paintWatercolorPetal(ctx, 38, 34, pal, rng, { cupped: true, ruffled: true, alpha: 0.9, veins: 2, noHalo: true });
+              ctx.beginPath();
+              ctx.arc(0, -10, 4, 0, Math.PI * 2);
+              ctx.fillStyle = hexToRgba(pal.center, 0.85);
+              ctx.fill();
+              ctx.restore();
+            }
+            break;
+          }
+
+          case 'cherryBlossom': {
+            const isMagnolia = spec.variant === 'magnolia';
+            if (isMagnolia) {
+              // Sculptural magnolia goblet petals
+              [-0.45, 0.45, -0.18, 0.18, 0].forEach((ang, idx) => {
+                ctx.save();
+                ctx.translate(Math.sin(ang) * 8, idx === 4 ? 4 : 0);
+                ctx.rotate(ang);
+                paintWatercolorPetal(ctx, 96 - idx * 4, 54, pal, rng, { cupped: true, alpha: 0.9, veins: 4 });
+                ctx.restore();
+              });
+              paintPollenDots(ctx, 0, -16, 12, 10, pal.center, rng, 1.5, 2.5);
+            } else {
+              // 3 delicate blossoms along a graceful branchlet
+              const pos = [
+                { x: 0, y: -10, sc: 1.0, p: 5 },
+                { x: -34, y: 38, sc: 0.72, p: 5 },
+                { x: 32, y: -48, sc: 0.62, p: 5 }
+              ];
+              // Twiglets
+              ctx.strokeStyle = hexToRgba(pal.stem, 0.85);
+              ctx.lineWidth = 2.4;
+              ctx.beginPath();
+              ctx.moveTo(0, 95);
+              ctx.lineTo(0, -10);
+              ctx.moveTo(0, 56);
+              ctx.lineTo(-34, 38);
+              ctx.moveTo(0, -10);
+              ctx.lineTo(32, -48);
+              ctx.stroke();
+
+              pos.forEach((bl) => {
+                ctx.save();
+                ctx.translate(bl.x, bl.y);
+                ctx.scale(bl.sc, bl.sc);
+                for (let p = 0; p < bl.p; p++) {
+                  ctx.save();
+                  ctx.rotate((p / bl.p) * Math.PI * 2 + 0.15);
+                  paintWatercolorPetal(ctx, 48, 36, pal, rng, { notched: true, alpha: 0.88, veins: 2 });
+                  ctx.restore();
+                }
+                ctx.beginPath();
+                ctx.arc(0, 0, 8, 0, Math.PI * 2);
+                ctx.fillStyle = hexToRgba(pal.center, 0.9);
+                ctx.fill();
+                paintPollenDots(ctx, 0, 0, 12, 14, pal.accent, rng, 1.4, 2.4);
+                ctx.restore();
+              });
+            }
+            break;
+          }
+
+          case 'calla': {
+            if (spec.variant === 'iris') {
+              // 3 upright standards
+              [-0.28, 0, 0.28].forEach((a) => {
+                ctx.save();
+                ctx.rotate(a);
+                paintWatercolorPetal(ctx, 88, 48, pal, rng, { ruffled: true, alpha: 0.88, veins: 3 });
+                ctx.restore();
+              });
+              // 3 drooping falls
+              [-0.65, 0, 0.65].forEach((a) => {
+                ctx.save();
+                ctx.translate(0, 12);
+                ctx.rotate(Math.PI + a);
+                paintWatercolorPetal(ctx, 72, 46, pal, rng, { ruffled: true, alpha: 0.92, veins: 4 });
+                ctx.restore();
+              });
+              // Golden beard
+              paintPollenDots(ctx, 0, 14, 14, 10, pal.center, rng, 1.8, 3.2);
+            } else {
+              // Calla trumpet spathe
+              ctx.translate(0, 26);
+              ctx.save();
+              ctx.rotate(-0.08);
+              paintWatercolorPetal(ctx, 124, 86, pal, rng, { cupped: true, pointed: true, alpha: 0.92, veins: 4 });
+              ctx.restore();
+              // Inner wrap fold
+              ctx.save();
+              ctx.translate(10, 4);
+              ctx.rotate(0.2);
+              paintWatercolorPetal(ctx, 88, 48, pal, rng, { cupped: true, alpha: 0.84, veins: 2 });
+              ctx.restore();
+              // Golden spadix spike
+              ctx.strokeStyle = hexToRgba(pal.center, 0.96);
+              ctx.lineWidth = 8.5;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(0, -14);
+              ctx.quadraticCurveTo(-5, -45, -8, -74);
+              ctx.stroke();
+              paintPollenDots(ctx, -5, -44, 16, 18, pal.accent, rng, 1.2, 2.1);
+            }
+            break;
+          }
+
+          case 'babysBreath': {
+            // Airy branching spray of tiny pearl-white starlets
+            const twigs = [
+              { x: -38, y: -32 }, { x: 36, y: -26 }, { x: -24, y: 24 },
+              { x: 28, y: 28 }, { x: 0, y: -56 }, { x: -50, y: 4 }, { x: 48, y: 2 }
+            ];
+            ctx.strokeStyle = hexToRgba(pal.stem, 0.78);
+            ctx.lineWidth = 1.6;
+            twigs.forEach((tw) => {
+              ctx.beginPath();
+              ctx.moveTo(0, 82);
+              ctx.quadraticCurveTo(tw.x * 0.45, 22, tw.x, tw.y);
+              ctx.stroke();
+              // Tiny cluster of 3 starlets per twig
+              for (let c = 0; c < 3; c++) {
+                const cx = tw.x + (rng() - 0.5) * 20;
+                const cy = tw.y + (rng() - 0.5) * 20;
+                ctx.save();
+                ctx.translate(cx, cy);
+                for (let p = 0; p < 5; p++) {
+                  ctx.save();
+                  ctx.rotate((p / 5) * Math.PI * 2);
+                  paintWatercolorPetal(ctx, 11, 7.5, pal, rng, { alpha: 0.92, veins: 0, noHalo: true });
+                  ctx.restore();
+                }
+                ctx.beginPath();
+                ctx.arc(0, 0, 2.3, 0, Math.PI * 2);
+                ctx.fillStyle = hexToRgba(pal.center, 0.92);
+                ctx.fill();
+                ctx.restore();
+              }
+            });
+            break;
+          }
+        }
+
+        ctx.restore();
+        return canvas;
+      }
+
+      // Pre-render all species caches once at startup
+      const speciesCache = {};
+      Object.keys(SPECIES).forEach((ch) => {
+        speciesCache[ch] = renderSpeciesCanvas(SPECIES[ch]);
+      });
+
+      // Pre-render Champagne Monochrome Placeholder Bouquet (matching Snapchat empty 00/18 state)
+      function buildPlaceholderBouquetCanvas() {
+        const w = 540;
+        const h = 560;
+        const c = createOffscreen(w, h);
+        const ctx = c.getContext('2d');
+        const champ = makeChampagnePalette();
+        const knotX = w * 0.5;
+        const knotY = h * 0.77;
+
+        // Soft champagne eucalyptus/foliage sprigs behind
+        const sprigAngles = [-0.58, -0.34, 0, 0.34, 0.58];
+        sprigAngles.forEach((ang, idx) => {
+          ctx.save();
+          ctx.translate(knotX, knotY);
+          ctx.rotate(ang);
+          ctx.strokeStyle = hexToRgba(champ.stem, 0.6);
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(0, 82);
+          ctx.lineTo(0, -280);
+          ctx.stroke();
+          for (let l = 0; l < 6; l++) {
+            const ly = -80 - l * 34;
+            paintWatercolorLeaf(ctx, 0, ly, l % 2 === 0 ? -0.7 : 0.7, 34, 18, champ, mulberry32(100 + idx * 10 + l), false);
+          }
+          ctx.restore();
+        });
+
+        const demoSlots = [
+          { ch: 'P', ang: -0.44, len: 295, sc: 0.72 },
+          { ch: 'Ş', ang: 0.02, len: 315, sc: 0.80 },
+          { ch: 'D', ang: 0.44, len: 295, sc: 0.74 },
+          { ch: 'Z', ang: -0.56, len: 245, sc: 0.68 },
+          { ch: 'I', ang: 0.52, len: 240, sc: 0.70 },
+          { ch: 'G', ang: -0.22, len: 235, sc: 0.78 },
+          { ch: 'R', ang: 0.24, len: 232, sc: 0.76 },
+          { ch: 'E', ang: -0.02, len: 190, sc: 0.72 }
+        ];
+
+        demoSlots.forEach((slot) => {
+          const specCanvas = renderSpeciesCanvas(SPECIES[slot.ch], champ);
+          ctx.save();
+          ctx.globalAlpha = 0.82;
+          ctx.translate(knotX, knotY);
+          ctx.rotate(slot.ang);
+          const drawScale = (slot.len / (STEM_BASE_Y - HEAD_CENTER_Y)) * slot.sc;
+          ctx.scale(drawScale, drawScale);
+          // Draw stem extending slightly past knot
+          ctx.drawImage(specCanvas, -STEM_BASE_X, -STEM_BASE_Y + 95);
+          ctx.restore();
+        });
+
+        return c;
+      }
+
+      const placeholderBouquetImg = buildPlaceholderBouquetCanvas();
+
+      // =========================================================================
+      // 4. APPLICATION STATE & AUDIO SYNTHESIS
+      // =========================================================================
+      const state = {
+        lang: 'tr',
+        mode: 'compose', // 'compose' | 'reveal'
+        letters: [], // array of { id, ch, seed, flip, scaleJitter, heightOffset, angleJitter, bloomProgress, targetAngle, currentAngle, targetLen, currentLen, targetScale, currentScale, layerOrder }
+        nextId: 1,
+        arrangeSeed: 1,
+        ribbonId: 'champagne',
+        paperId: 'porcelain',
+        wrapId: 'bare', // 'bare' | 'linen' | 'blush'
+        soundEnabled: true,
+        selectedLegendCh: null,
+        hoveredLegendCh: null,
+        placeholderAlpha: 1,
+        sparkles: [],
+        lastTime: performance.now(),
+        replayActive: false
+      };
+
+      let audioCtx = null;
+      const PENTATONIC = [392.0, 440.0, 493.88, 587.33, 659.25, 783.99, 880.0, 987.77];
+
+      function playHarpPluck(stepIdx = 0, soft = false) {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            audioCtx = new AC();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          const now = audioCtx.currentTime;
+          const freq = PENTATONIC[Math.abs(stepIdx) % PENTATONIC.length];
+          const osc = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(freq * 2, now);
+
+          const peak = soft ? 0.025 : 0.055;
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(peak, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + (soft ? 0.25 : 0.52));
+
+          osc.connect(gain);
+          osc2.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now);
+          osc2.start(now);
+          osc.stop(now + 0.56);
+          osc2.stop(now + 0.56);
+        } catch (e) {
+          // Audio gracefully ignored if blocked
+        }
+      }
+
+      // =========================================================================
+      // 5. FLORIST BOUQUET LAYOUT SOLVER
+      // =========================================================================
+      function recomputeBouquetTargets() {
+        const n = state.letters.length;
+        if (n === 0) return;
+
+        // Deterministic florist dome slots (center -> left -> right -> outer -> inner)
+        const baseSlotOrder = [];
+        for (let i = 0; i < n; i++) {
+          const item = state.letters[i];
+          const spec = SPECIES[item.ch] || SPECIES['A'];
+          const tierScore = spec.heightTier === 'tall' ? 0 : spec.heightTier === 'mid' ? 1 : 2;
+          baseSlotOrder.push({ item, index: i, tierScore });
+        }
+
+        // Order back-to-front using heightTier + seeded tie-breaker
+        const rng = mulberry32(state.arrangeSeed * 7919 + n * 101);
+        const sorted = [...baseSlotOrder].sort((a, b) => {
+          if (a.tierScore !== b.tierScore) return a.tierScore - b.tierScore;
+          return (a.item.seed % 97) - (b.item.seed % 97);
+        });
+
+        sorted.forEach((entry, rank) => {
+          const frac = n === 1 ? 0.5 : rank / (n - 1); // 0 = back, 1 = front
+          // Alternating left/right fan angle centered smoothly
+          const ringSpread = n <= 2 ? 0.24 : n <= 5 ? 0.42 : Math.min(0.60, 0.38 + n * 0.018);
+          // Map index nicely around center
+          const spiralOffset = ((entry.item.seed + state.arrangeSeed * 13) % 100) / 100 - 0.5;
+          const slotIdx = entry.index;
+          const alternating = slotIdx === 0 ? 0 : (slotIdx % 2 === 1 ? -1 : 1) * Math.ceil(slotIdx / 2);
+          const maxSlot = Math.max(1, Math.ceil((n - 1) / 2));
+          let angle = (alternating / maxSlot) * ringSpread + spiralOffset * 0.14;
+
+          // Keep tall stems fanning subtly across top dome, focal stems balanced across center-mid
+          if (entry.tierScore === 2 && n > 4) {
+            angle *= 0.86;
+          }
+          angle = Math.max(-0.66, Math.min(0.66, angle));
+
+          // Dome height curve: center slightly higher, sides step down gracefully
+          const domeArc = Math.cos(angle * 1.35);
+          const tierLenBoost = entry.tierScore === 0 ? 34 : entry.tierScore === 1 ? 6 : -24;
+          const ringDepthLen = (1 - frac) * 48;
+          const targetLen = 216 + domeArc * 54 + tierLenBoost + ringDepthLen + entry.item.heightOffset;
+
+          const baseScale = n <= 3 ? 0.86 : Math.max(0.64, 0.84 - n * 0.011);
+          const tierScale = entry.tierScore === 2 ? 1.08 : entry.tierScore === 0 ? 0.94 : 1.0;
+
+          entry.item.targetAngle = angle + entry.item.angleJitter;
+          entry.item.targetLen = Math.max(172, Math.min(355, targetLen));
+          entry.item.targetScale = baseScale * tierScale * entry.item.scaleJitter;
+          entry.item.layerOrder = rank;
+        });
+      }
+
+      // =========================================================================
+      // 6. BOUQUET COMPOSITOR (LIVE CANVAS + PNG EXPORT)
+      // =========================================================================
+      function drawEucalyptusFoliage(ctx, knotX, knotY, count, timeSec, isChampagne = false) {
+        const pal = isChampagne
+          ? makeChampagnePalette()
+          : { stem: '#728B6D', leaf: '#8AA485' };
+
+        const sprigCount = Math.min(7, Math.max(3, Math.ceil(count * 0.45) + 2));
+        for (let i = 0; i < sprigCount; i++) {
+          const t = sprigCount === 1 ? 0.5 : i / (sprigCount - 1);
+          const angle = -0.54 + t * 1.08 + Math.sin(timeSec * 0.9 + i) * 0.012;
+          const len = 242 + Math.cos(angle * 1.4) * 52;
+
+          ctx.save();
+          ctx.translate(knotX, knotY);
+          ctx.rotate(angle);
+
+          ctx.strokeStyle = hexToRgba(pal.stem, 0.65);
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, 72);
+          ctx.quadraticCurveTo((i % 2 === 0 ? -8 : 8), -len * 0.45, 0, -len);
+          ctx.stroke();
+
+          const pairs = 5;
+          for (let p = 0; p < pairs; p++) {
+            const ly = -90 - p * 36;
+            const sc = 1 - p * 0.09;
+            paintWatercolorLeaf(ctx, 0, ly, -0.78, 30 * sc, 17 * sc, pal, mulberry32(400 + i * 20 + p), false);
+            paintWatercolorLeaf(ctx, 0, ly - 10, 0.78, 28 * sc, 16 * sc, pal, mulberry32(500 + i * 20 + p), false);
+          }
+
+          ctx.restore();
+        }
+      }
+
+      function drawPaperWrapBack(ctx, knotX, knotY, wrapId) {
+        if (wrapId === 'bare') return;
+        const isLinen = wrapId === 'linen';
+        const c1 = isLinen ? '#EFE3CE' : '#F8E3E8';
+        const c2 = isLinen ? '#DECBB0' : '#EAC2CB';
+        const edge = isLinen ? '#C4AE8B' : '#CE9CA7';
+
+        ctx.save();
+        ctx.translate(knotX, knotY);
+
+        // Left & right flared cone sheets behind bouquet
+        ctx.beginPath();
+        ctx.moveTo(-26, 30);
+        ctx.quadraticCurveTo(-155, -140, -185, -245);
+        ctx.quadraticCurveTo(-80, -295, 0, -315);
+        ctx.quadraticCurveTo(85, -295, 185, -245);
+        ctx.quadraticCurveTo(155, -140, 26, 30);
+        ctx.closePath();
+
+        const g = ctx.createLinearGradient(0, -315, 0, 30);
+        g.addColorStop(0, hexToRgba(c1, 0.92));
+        g.addColorStop(1, hexToRgba(c2, 0.95));
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.strokeStyle = hexToRgba(edge, 0.55);
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Subtle fold lines
+        ctx.strokeStyle = hexToRgba(edge, 0.25);
+        ctx.lineWidth = 1.2;
+        [-80, 0, 80].forEach((fx) => {
+          ctx.beginPath();
+          ctx.moveTo(fx * 0.2, 20);
+          ctx.lineTo(fx * 1.4, -255);
+          ctx.stroke();
+        });
+
+        ctx.restore();
+      }
+
+      function drawPaperWrapFront(ctx, knotX, knotY, wrapId) {
+        if (wrapId === 'bare') return;
+        const isLinen = wrapId === 'linen';
+        const c1 = isLinen ? '#F5EBDA' : '#FCECEF';
+        const c2 = isLinen ? '#DECBA9' : '#E7BCC6';
+        const edge = isLinen ? '#BFA780' : '#C995A2';
+
+        ctx.save();
+        ctx.translate(knotX, knotY);
+
+        // Lower wrapped skirt
+        ctx.beginPath();
+        ctx.moveTo(-48, -14);
+        ctx.quadraticCurveTo(0, 12, 48, -14);
+        ctx.lineTo(74, 102);
+        ctx.quadraticCurveTo(0, 118, -74, 102);
+        ctx.closePath();
+
+        const g = ctx.createLinearGradient(-50, 0, 50, 100);
+        g.addColorStop(0, c1);
+        g.addColorStop(1, c2);
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.strokeStyle = hexToRgba(edge, 0.65);
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Overlapping diagonal paper cuff
+        ctx.beginPath();
+        ctx.moveTo(-64, -28);
+        ctx.quadraticCurveTo(-10, -4, 34, 6);
+        ctx.lineTo(18, 42);
+        ctx.quadraticCurveTo(-30, 26, -54, -2);
+        ctx.closePath();
+        ctx.fillStyle = hexToRgba(c1, 0.88);
+        ctx.fill();
+        ctx.strokeStyle = hexToRgba(edge, 0.45);
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawSatinBow(ctx, knotX, knotY, ribbonTheme, scale = 1, timeSec = 0) {
+        const flutter = Math.sin(timeSec * 1.4) * 0.02;
+        ctx.save();
+        ctx.translate(knotX, knotY);
+        ctx.scale(scale, scale);
+
+        // Wrapped silk band around stem bundle
+        ctx.fillStyle = ribbonTheme.dark;
+        ctx.strokeStyle = ribbonTheme.edge;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(-23, -10, 46, 18, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Trailing swallowtail ribbon ends
+        [-1, 1].forEach((dir) => {
+          ctx.save();
+          ctx.rotate(dir * (0.28 + flutter));
+          ctx.beginPath();
+          ctx.moveTo(dir * 6, 4);
+          ctx.quadraticCurveTo(dir * 26, 46, dir * 38, 92);
+          ctx.lineTo(dir * 23, 82);
+          ctx.lineTo(dir * 13, 98);
+          ctx.quadraticCurveTo(dir * 8, 52, 0, 8);
+          ctx.closePath();
+
+          const tg = ctx.createLinearGradient(0, 4, dir * 30, 96);
+          tg.addColorStop(0, ribbonTheme.mid);
+          tg.addColorStop(0.55, ribbonTheme.light);
+          tg.addColorStop(1, ribbonTheme.dark);
+          ctx.fillStyle = tg;
+          ctx.fill();
+          ctx.strokeStyle = hexToRgba(ribbonTheme.edge, 0.55);
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Left & Right silky pleated loops
+        [-1, 1].forEach((dir) => {
+          ctx.save();
+          ctx.rotate(dir * -0.05);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(dir * 40, -34, dir * 82, -26, dir * 76, 4);
+          ctx.bezierCurveTo(dir * 72, 26, dir * 34, 24, 0, 4);
+          ctx.closePath();
+
+          const lg = ctx.createLinearGradient(0, -24, dir * 72, 18);
+          lg.addColorStop(0, ribbonTheme.dark);
+          lg.addColorStop(0.42, ribbonTheme.light);
+          lg.addColorStop(0.75, ribbonTheme.mid);
+          lg.addColorStop(1, ribbonTheme.dark);
+          ctx.fillStyle = lg;
+          ctx.fill();
+          ctx.strokeStyle = hexToRgba(ribbonTheme.edge, 0.55);
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          // Inner shadow crease inside bow loop
+          ctx.beginPath();
+          ctx.moveTo(dir * 10, 0);
+          ctx.quadraticCurveTo(dir * 42, -6, dir * 56, 2);
+          ctx.strokeStyle = hexToRgba(ribbonTheme.edge, 0.42);
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          // Silk specular sheen
+          ctx.beginPath();
+          ctx.moveTo(dir * 20, -14);
+          ctx.quadraticCurveTo(dir * 48, -20, dir * 64, -7);
+          ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+          ctx.lineWidth = 2.0;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Center satin knot
+        const kg = ctx.createRadialGradient(-3, -3, 2, 0, 0, 16);
+        kg.addColorStop(0, ribbonTheme.light);
+        kg.addColorStop(0.65, ribbonTheme.mid);
+        kg.addColorStop(1, ribbonTheme.dark);
+        ctx.beginPath();
+        ctx.roundRect(-13, -11, 26, 22, 9);
+        ctx.fillStyle = kg;
+        ctx.fill();
+        ctx.strokeStyle = hexToRgba(ribbonTheme.edge, 0.65);
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function renderBouquetScene(ctx, w, h, timeSec, opts = {}) {
+        const knotX = w * 0.5;
+        const knotY = h * 0.77;
+        const ribbonTheme = RIBBON_THEMES.find((r) => r.id === state.ribbonId) || RIBBON_THEMES[0];
+        const paperTheme = PAPER_THEMES.find((p) => p.id === state.paperId) || PAPER_THEMES[0];
+        const activeFilter = opts.forExport ? null : (state.hoveredLegendCh || state.selectedLegendCh);
+
+        // 1. Optional Wrap Back
+        if (state.letters.length > 0) {
+          drawPaperWrapBack(ctx, knotX, knotY, state.wrapId);
+        }
+
+        // 2. Placeholder champagne bouquet when empty or cross-fading
+        if (state.placeholderAlpha > 0.01 && !opts.forExport) {
+          ctx.save();
+          ctx.globalAlpha = state.placeholderAlpha * (paperTheme.isDark ? 0.45 : 0.92);
+          const sway = Math.sin(timeSec * 0.9) * 0.012;
+          ctx.translate(knotX, knotY);
+          ctx.rotate(sway);
+          ctx.drawImage(placeholderBouquetImg, -knotX, -knotY);
+          ctx.restore();
+        }
+
+        // 3. Real User Bouquet Stems
+        if (state.letters.length > 0) {
+          // Eucalyptus greenery behind blooms
+          drawEucalyptusFoliage(ctx, knotX, knotY, state.letters.length, timeSec, false);
+
+          // Sort by layerOrder (back -> front)
+          const ordered = [...state.letters].sort((a, b) => a.layerOrder - b.layerOrder);
+
+          ordered.forEach((item, idx) => {
+            const p = Math.min(1, Math.max(0, item.bloomProgress));
+            // Elastic spring curve for bloom pop-in
+            const spring = p === 0 ? 0 : p === 1 ? 1 : 1 - Math.pow(2, -9 * p) * Math.cos(p * Math.PI * 2.2);
+            const breeze = Math.sin(timeSec * 1.15 + idx * 0.9 + item.seed * 0.1) * 0.016;
+
+            const specCanvas = speciesCache[item.ch] || speciesCache['A'];
+            const scaleToLen = item.currentLen / (STEM_BASE_Y - HEAD_CENTER_Y);
+            const drawScale = scaleToLen * item.currentScale * Math.max(0.05, spring);
+
+            const isMatched = !activeFilter || item.ch === activeFilter;
+            const highlightBoost = activeFilter && item.ch === activeFilter ? 1.08 : 1.0;
+
+            ctx.save();
+            ctx.globalAlpha = isMatched ? Math.min(1, p * 1.3) : 0.34;
+            ctx.translate(knotX, knotY);
+            ctx.rotate(item.currentAngle + breeze);
+            ctx.scale(drawScale * item.flip * highlightBoost, drawScale * highlightBoost);
+
+            if (activeFilter && item.ch === activeFilter) {
+              ctx.shadowColor = 'rgba(222, 185, 110, 0.72)';
+              ctx.shadowBlur = 22;
+            }
+
+            // Stem passes 92px below knot
+            ctx.drawImage(specCanvas, -STEM_BASE_X, -STEM_BASE_Y + 92);
+            ctx.restore();
+          });
+
+          // Wrap Front Skirt
+          drawPaperWrapFront(ctx, knotX, knotY, state.wrapId);
+        }
+
+        // 4. Satin Ribbon Bow (always present at knot)
+        drawSatinBow(ctx, knotX, knotY, ribbonTheme, 1.0, timeSec);
+
+        // 5. Golden Sparkles on bloom
+        if (!opts.forExport && state.sparkles.length > 0) {
+          state.sparkles.forEach((sp) => {
+            ctx.save();
+            ctx.translate(sp.x, sp.y);
+            ctx.rotate(sp.rot);
+            ctx.globalAlpha = Math.max(0, sp.life);
+            ctx.fillStyle = '#D9BC84';
+            const r = sp.size;
+            ctx.beginPath();
+            ctx.moveTo(0, -r);
+            ctx.quadraticCurveTo(0, 0, r, 0);
+            ctx.quadraticCurveTo(0, 0, 0, r);
+            ctx.quadraticCurveTo(0, 0, -r, 0);
+            ctx.quadraticCurveTo(0, 0, 0, -r);
+            ctx.fill();
+            ctx.restore();
+          });
+        }
+      }
+
+      // =========================================================================
+      // 7. ANIMATION LOOP & CANVAS SETUP
+      // =========================================================================
+      const bouquetCanvas = document.getElementById('bouquetCanvas');
+      const bouquetCtx = bouquetCanvas.getContext('2d');
+      const LOGICAL_W = 540;
+      const LOGICAL_H = 560;
+
+      function syncCanvasDPI() {
+        const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+        bouquetCanvas.width = Math.round(LOGICAL_W * dpr);
+        bouquetCanvas.height = Math.round(LOGICAL_H * dpr);
+        bouquetCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function spawnBloomSparkles(angle, len) {
+        const knotX = LOGICAL_W * 0.5;
+        const knotY = LOGICAL_H * 0.77;
+        const bx = knotX + Math.sin(angle) * len * 0.92;
+        const by = knotY - Math.cos(angle) * len * 0.92;
+        for (let i = 0; i < 6; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 0.6 + Math.random() * 1.4;
+          state.sparkles.push({
+            x: bx + (Math.random() - 0.5) * 32,
+            y: by + (Math.random() - 0.5) * 32,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - 0.4,
+            size: 4 + Math.random() * 5,
+            rot: Math.random() * Math.PI,
+            life: 1.0
+          });
+        }
+      }
+
+      function animationTick(now) {
+        const dt = Math.min(0.05, (now - state.lastTime) / 1000);
+        state.lastTime = now;
+        const timeSec = now / 1000;
+
+        // Smooth placeholder fade
+        const targetPlaceholder = state.letters.length === 0 ? 1 : 0;
+        state.placeholderAlpha += (targetPlaceholder - state.placeholderAlpha) * Math.min(1, dt * 8);
+
+        // Smooth stem physics interpolation
+        state.letters.forEach((item) => {
+          if (item.delay > 0) {
+            item.delay = Math.max(0, item.delay - dt);
+          } else if (item.bloomProgress < 1) {
+            item.bloomProgress = Math.min(1, item.bloomProgress + dt * 2.5);
+          }
+          const lerpSpeed = Math.min(1, dt * 9.5);
+          item.currentAngle += (item.targetAngle - item.currentAngle) * lerpSpeed;
+          item.currentLen += (item.targetLen - item.currentLen) * lerpSpeed;
+          item.currentScale += (item.targetScale - item.currentScale) * lerpSpeed;
+        });
+
+        // Update sparkles
+        for (let i = state.sparkles.length - 1; i >= 0; i--) {
+          const s = state.sparkles[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.rot += dt * 2.2;
+          s.life -= dt * 1.5;
+          if (s.life <= 0) state.sparkles.splice(i, 1);
+        }
+
+        bouquetCtx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+        renderBouquetScene(bouquetCtx, LOGICAL_W, LOGICAL_H, timeSec);
+
+        requestAnimationFrame(animationTick);
+      }
+
+      // =========================================================================
+      // 8. KEYBOARD & INPUT LOGIC
+      // =========================================================================
+      function normalizeChar(rawChar) {
+        if (!rawChar) return null;
+        if (rawChar === ' ') return ' ';
+        // Turkish-safe uppercasing even if EN mode is toggled
+        const trMap = {
+          i: 'İ', ı: 'I', ş: 'Ş', ğ: 'Ğ', ç: 'Ç', ö: 'Ö', ü: 'Ü',
+          İ: 'İ', I: 'I', Ş: 'Ş', Ğ: 'Ğ', Ç: 'Ç', Ö: 'Ö', Ü: 'Ü'
+        };
+        const upper = trMap[rawChar] || rawChar.toUpperCase();
+        if (SPECIES[upper]) return upper;
+        return null;
+      }
+
+      function addCharacter(rawCh) {
+        const ch = normalizeChar(rawCh);
+        if (!ch) return;
+        if (state.letters.length >= MAX_CHARS) {
+          showLiveHint(I18N[state.lang].maxReached, true);
+          return;
+        }
+        if (ch === ' ') {
+          // Prevent leading space or consecutive spaces
+          if (state.letters.length === 0 || state.letters[state.letters.length - 1].ch === ' ') {
+            return;
+          }
+        }
+
+        const seed = state.nextId * 313 + ch.charCodeAt(0) * 17;
+        const rng = mulberry32(seed);
+        const item = {
+          id: state.nextId++,
+          ch,
+          seed,
+          flip: rng() > 0.5 ? 1 : -1,
+          scaleJitter: 0.92 + rng() * 0.14,
+          heightOffset: (rng() - 0.5) * 26,
+          angleJitter: (rng() - 0.5) * 0.05,
+          bloomProgress: 0.02,
+          delay: 0,
+          targetAngle: 0,
+          currentAngle: (rng() - 0.5) * 0.12,
+          targetLen: 250,
+          currentLen: 140,
+          targetScale: 0.8,
+          currentScale: 0.35,
+          layerOrder: state.letters.length
+        };
+
+        state.letters.push(item);
+        recomputeBouquetTargets();
+        spawnBloomSparkles(item.targetAngle, item.targetLen);
+        playHarpPluck(state.letters.length - 1);
+
+        const spec = SPECIES[ch];
+        if (spec) {
+          const name = state.lang === 'tr' ? spec.nameTR : spec.nameEN;
+          const displayCh = ch === ' ' ? (state.lang === 'tr' ? 'BOŞLUK' : 'SPACE') : ch;
+          showLiveHint(`${displayCh} · ${name}`);
+        }
+
+        updateUI();
+      }
+
+      function removeLastCharacter() {
+        if (state.letters.length === 0) return;
+        state.letters.pop();
+        recomputeBouquetTargets();
+        playHarpPluck(state.letters.length, true);
+        updateUI();
+      }
+
+      function clearAllCharacters() {
+        if (state.letters.length === 0) return;
+        state.letters = [];
+        state.selectedLegendCh = null;
+        state.hoveredLegendCh = null;
+        if (state.mode === 'reveal') {
+          state.mode = 'compose';
+        }
+        updateUI();
+      }
+
+      let hintTimer = null;
+      function showLiveHint(text, isWarning = false) {
+        const el = document.getElementById('liveFlowerHint');
+        el.textContent = text;
+        el.style.opacity = '1';
+        el.style.fontWeight = isWarning ? '500' : '400';
+        clearTimeout(hintTimer);
+        hintTimer = setTimeout(() => {
+          el.style.opacity = '0';
+        }, 1800);
+      }
+
+      // =========================================================================
+      // 9. KEYBOARD RENDERING & THEME BINDING
+      // =========================================================================
+      function createFlowerKeyElement(ch, compact) {
+        const paperTheme = PAPER_THEMES.find((p) => p.id === state.paperId) || PAPER_THEMES[0];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.char = ch;
+        btn.className = paperTheme.isDark
+          ? 'touch-key key-pop flex-1 min-w-0 flex flex-col items-center justify-end rounded-lg py-1 px-0.5 border border-transparent hover:border-[#6A756C] hover:bg-white/10 cursor-pointer'
+          : 'touch-key key-pop flex-1 min-w-0 flex flex-col items-center justify-end rounded-lg py-1 px-0.5 border border-transparent hover:border-[#DFCCA8]/80 hover:bg-white/80 cursor-pointer';
+
+        const thumb = document.createElement('canvas');
+        thumb.width = 56;
+        thumb.height = 72;
+        thumb.className = compact ? 'w-[22px] h-[28px] sm:w-[26px] sm:h-[34px] pointer-events-none' : 'w-[24px] h-[32px] sm:w-[28px] sm:h-[36px] pointer-events-none';
+
+        const tctx = thumb.getContext('2d');
+        const specCanvas = speciesCache[ch];
+        if (specCanvas) {
+          tctx.drawImage(specCanvas, 0, 8, SPEC_W, SPEC_H - 12, 0, 0, 56, 72);
+        }
+
+        const label = document.createElement('span');
+        label.textContent = ch;
+        label.className = 'key-letter font-editorial text-[12px] leading-none mt-0.5 pointer-events-none';
+        label.style.color = paperTheme.isDark ? '#E4CE9F' : '#7E653E';
+
+        btn.appendChild(thumb);
+        btn.appendChild(label);
+        btn.title = state.lang === 'tr' ? SPECIES[ch].nameTR : SPECIES[ch].nameEN;
+
+        btn.addEventListener('click', () => {
+          addCharacter(ch);
+        });
+
+        return btn;
+      }
+
+      function renderKeyboard() {
+        const container = document.getElementById('keyboardRows');
+        container.innerHTML = '';
+        const layout = KEYBOARD_LAYOUTS[state.lang];
+        const isTR = state.lang === 'tr';
+        const paperTheme = PAPER_THEMES.find((p) => p.id === state.paperId) || PAPER_THEMES[0];
+
+        // Row 1
+        const r1 = document.createElement('div');
+        r1.className = 'flex items-stretch justify-center gap-[2px] sm:gap-1';
+        layout.row1.forEach((ch) => r1.appendChild(createFlowerKeyElement(ch, isTR)));
+        container.appendChild(r1);
+
+        // Row 2
+        const r2 = document.createElement('div');
+        r2.className = 'flex items-stretch justify-center gap-[2px] sm:gap-1 px-1 sm:px-3';
+        layout.row2.forEach((ch) => r2.appendChild(createFlowerKeyElement(ch, isTR)));
+        container.appendChild(r2);
+
+        // Row 3: Backspace + Letters + OK/TAMAM
+        const r3 = document.createElement('div');
+        r3.className = 'flex items-stretch justify-center gap-[3px] sm:gap-1.5 pt-0.5';
+
+        const backBtn = document.createElement('button');
+        backBtn.type = 'button';
+        backBtn.id = 'backspaceBtn';
+        backBtn.className = 'touch-key key-pop shrink-0 w-[34px] sm:w-[44px] rounded-lg border flex items-center justify-center cursor-pointer';
+        backBtn.style.backgroundColor = paperTheme.isDark ? 'rgba(48,54,50,0.85)' : 'rgba(255,255,255,0.78)';
+        backBtn.style.borderColor = paperTheme.isDark ? '#545D56' : '#DFCCA8';
+        backBtn.style.color = paperTheme.isDark ? '#DFC694' : '#8A7148';
+        backBtn.setAttribute('aria-label', 'Backspace');
+        backBtn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path><line x1="18" y1="9" x2="12" y2="15"></line><line x1="12" y1="9" x2="18" y2="15"></line></svg>`;
+        backBtn.addEventListener('click', removeLastCharacter);
+        r3.appendChild(backBtn);
+
+        layout.row3.forEach((ch) => r3.appendChild(createFlowerKeyElement(ch, isTR)));
+
+        const okBtn = document.createElement('button');
+        okBtn.type = 'button';
+        okBtn.id = 'confirmOkBtn';
+        okBtn.className = 'touch-key key-pop shrink-0 px-2 sm:px-3 min-w-[46px] sm:min-w-[54px] rounded-lg font-editorial text-xs tracking-[0.08em] font-medium flex items-center justify-center transition-all';
+        okBtn.textContent = I18N[state.lang].ok;
+        okBtn.addEventListener('click', () => {
+          if (state.letters.length > 0) {
+            enterRevealMode();
+          }
+        });
+        r3.appendChild(okBtn);
+
+        container.appendChild(r3);
+
+        // Space Baby's Breath thumbnail
+        const spaceThumb = document.getElementById('spaceKeyThumb');
+        const stx = spaceThumb.getContext('2d');
+        stx.clearRect(0, 0, 44, 28);
+        stx.drawImage(speciesCache[' '], 60, 20, 240, 220, 8, 0, 28, 28);
+      }
+
+      // =========================================================================
+      // 10. REVEAL VIEW, SWATCHES & LEGEND
+      // =========================================================================
+      function enterRevealMode() {
+        if (state.letters.length === 0) return;
+        state.mode = 'reveal';
+        state.selectedLegendCh = null;
+        state.hoveredLegendCh = null;
+        playHarpPluck(0);
+        setTimeout(() => playHarpPluck(2), 70);
+        setTimeout(() => playHarpPluck(4), 140);
+        updateUI();
+      }
+
+      function exitRevealMode() {
+        state.mode = 'compose';
+        state.selectedLegendCh = null;
+        state.hoveredLegendCh = null;
+        updateUI();
+      }
+
+      function replayBouquetAnimation() {
+        state.letters.forEach((item, idx) => {
+          item.bloomProgress = 0;
+          item.delay = idx * 0.085;
+          item.currentScale = 0.25;
+        });
+        playHarpPluck(0);
+      }
+
+      function shuffleBouquetArrangement() {
+        state.arrangeSeed += 1;
+        const rng = mulberry32(state.arrangeSeed * 919);
+        state.letters.forEach((item) => {
+          item.flip = rng() > 0.5 ? 1 : -1;
+          item.heightOffset = (rng() - 0.5) * 32;
+          item.angleJitter = (rng() - 0.5) * 0.07;
+        });
+        recomputeBouquetTargets();
+        playHarpPluck(3, true);
+      }
+
+      function renderFlowerLegend() {
+        const chipsContainer = document.getElementById('flowerLegendChips');
+        chipsContainer.innerHTML = '';
+        const counts = new Map();
+        state.letters.forEach((item) => {
+          counts.set(item.ch, (counts.get(item.ch) || 0) + 1);
+        });
+
+        const paperTheme = PAPER_THEMES.find((p) => p.id === state.paperId) || PAPER_THEMES[0];
+        const t = I18N[state.lang];
+        document.getElementById('flowerCountBadge').textContent = `${state.letters.length} ${t.stemUnit}`;
+
+        counts.forEach((count, ch) => {
+          const spec = SPECIES[ch];
+          if (!spec) return;
+          const isSelected = state.selectedLegendCh === ch;
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'touch-key flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs transition-all cursor-pointer';
+          chip.style.borderColor = isSelected ? '#C7A96D' : paperTheme.panelBorder;
+          chip.style.backgroundColor = isSelected
+            ? (paperTheme.isDark ? 'rgba(199,169,109,0.22)' : 'rgba(226,207,169,0.35)')
+            : (paperTheme.isDark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.8)');
+          chip.style.color = paperTheme.strong;
+
+          const dot = document.createElement('span');
+          dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 border';
+          dot.style.backgroundColor = spec.palette.mid;
+          dot.style.borderColor = spec.palette.rim;
+
+          const label = document.createElement('span');
+          const chDisplay = ch === ' ' ? (state.lang === 'tr' ? 'Boşluk' : 'Space') : ch;
+          const spName = state.lang === 'tr' ? spec.nameTR : spec.nameEN;
+          label.textContent = count > 1 ? `${chDisplay} · ${spName} ×${count}` : `${chDisplay} · ${spName}`;
+
+          chip.appendChild(dot);
+          chip.appendChild(label);
+
+          chip.addEventListener('mouseenter', () => {
+            state.hoveredLegendCh = ch;
+            updateMeaningReadout(ch);
+          });
+          chip.addEventListener('mouseleave', () => {
+            state.hoveredLegendCh = null;
+            updateMeaningReadout(state.selectedLegendCh);
+          });
+          chip.addEventListener('click', () => {
+            state.selectedLegendCh = state.selectedLegendCh === ch ? null : ch;
+            renderFlowerLegend();
+            updateMeaningReadout(state.selectedLegendCh);
+          });
+
+          chipsContainer.appendChild(chip);
+        });
+
+        updateMeaningReadout(state.hoveredLegendCh || state.selectedLegendCh);
+      }
+
+      function updateMeaningReadout(ch) {
+        const box = document.getElementById('selectedFlowerMeaning');
+        const nameEl = document.getElementById('selectedFlowerName');
+        const poemEl = document.getElementById('selectedFlowerPoem');
+        if (!ch || !SPECIES[ch]) {
+          // Default to first flower's poetic note if none hovered/selected
+          const first = state.letters[0]?.ch;
+          if (!first || !SPECIES[first]) {
+            box.classList.add('hidden');
+            return;
+          }
+          const spec = SPECIES[first];
+          box.classList.remove('hidden');
+          nameEl.textContent = state.lang === 'tr' ? spec.nameTR : spec.nameEN;
+          poemEl.textContent = state.lang === 'tr' ? spec.meaningTR : spec.meaningEN;
+          return;
+        }
+        const spec = SPECIES[ch];
+        box.classList.remove('hidden');
+        nameEl.textContent = state.lang === 'tr' ? spec.nameTR : spec.nameEN;
+        poemEl.textContent = state.lang === 'tr' ? spec.meaningTR : spec.meaningEN;
+      }
+
+      function renderSwatches() {
+        const ribbonHost = document.getElementById('ribbonSwatches');
+        ribbonHost.innerHTML = '';
+        RIBBON_THEMES.forEach((rib) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.title = state.lang === 'tr' ? rib.nameTR : rib.nameEN;
+          b.className = 'w-5 h-5 rounded-full border transition-transform cursor-pointer';
+          b.style.backgroundColor = rib.mid;
+          b.style.borderColor = state.ribbonId === rib.id ? '#9A7D4E' : rib.edge;
+          b.style.boxShadow = state.ribbonId === rib.id ? '0 0 0 2px rgba(192,163,110,0.45)' : 'none';
+          b.style.transform = state.ribbonId === rib.id ? 'scale(1.12)' : 'scale(1)';
+          b.addEventListener('click', () => {
+            state.ribbonId = rib.id;
+            renderSwatches();
+          });
+          ribbonHost.appendChild(b);
+        });
+
+        const paperHost = document.getElementById('paperSwatches');
+        paperHost.innerHTML = '';
+        PAPER_THEMES.forEach((pap) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.title = state.lang === 'tr' ? pap.nameTR : pap.nameEN;
+          b.className = 'w-5 h-5 rounded-full border transition-transform cursor-pointer';
+          b.style.backgroundColor = pap.bg;
+          b.style.borderColor = state.paperId === pap.id ? '#C0A36E' : '#B8A689';
+          b.style.boxShadow = state.paperId === pap.id ? '0 0 0 2px rgba(192,163,110,0.45)' : 'none';
+          b.style.transform = state.paperId === pap.id ? 'scale(1.12)' : 'scale(1)';
+          b.addEventListener('click', () => {
+            state.paperId = pap.id;
+            applyPaperTheme();
+            renderKeyboard();
+            renderFlowerLegend();
+            renderSwatches();
+            updateUI();
+          });
+          paperHost.appendChild(b);
+        });
+
+        const wrapHost = document.getElementById('wrapOptions');
+        wrapHost.innerHTML = '';
+        const t = I18N[state.lang];
+        const paperTheme = PAPER_THEMES.find((p) => p.id === state.paperId) || PAPER_THEMES[0];
+        [
+          { id: 'bare', label: t.wrapBare },
+          { id: 'linen', label: t.wrapLinen },
+          { id: 'blush', label: t.wrapBlush }
+        ].forEach((wOpt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = wOpt.label;
+          const active = state.wrapId === wOpt.id;
+          btn.className = 'touch-key px-2.5 py-1 rounded-lg border text-xs transition-colors cursor-pointer';
+          btn.style.borderColor = active ? '#C0A36E' : paperTheme.panelBorder;
+          btn.style.backgroundColor = active
+            ? (paperTheme.isDark ? 'rgba(192,163,110,0.22)' : '#F5EAD3')
+            : 'transparent';
+          btn.style.color = paperTheme.strong;
+          btn.addEventListener('click', () => {
+            state.wrapId = wOpt.id;
+            renderSwatches();
+          });
+          wrapHost.appendChild(btn);
+        });
+      }
+
+      function applyPaperTheme() {
+        const paper = PAPER_THEMES.find((p) => p.id === state.paperId) || PAPER_THEMES[0];
+        const card = document.getElementById('stationeryCard');
+        card.style.backgroundColor = paper.bg;
+        card.style.borderColor = paper.cardBorder;
+
+        ['cornerTL', 'cornerTR', 'cornerBL', 'cornerBR'].forEach((id) => {
+          document.getElementById(id).style.borderColor = paper.corner;
+        });
+
+        document.getElementById('headerSparkle').style.color = paper.title;
+        document.getElementById('headerTitle').style.color = paper.title;
+        document.getElementById('tapHintLabel').style.color = paper.muted;
+        document.getElementById('charCounter').style.color = paper.strong;
+        document.getElementById('liveFlowerHint').style.color = paper.muted;
+
+        // Keyboard Frame colors
+        const kb = document.getElementById('keyboardFrame');
+        kb.style.background = paper.isDark
+          ? 'linear-gradient(180deg, #252A27 0%, #1C201E 100%)'
+          : 'linear-gradient(180deg, #FFFEFA 0%, #FAF4E7 100%)';
+        kb.style.borderColor = paper.isDark ? '#464E48' : '#E2CFA9';
+
+        const spBtn = document.getElementById('spaceKeyBtn');
+        spBtn.style.backgroundColor = paper.isDark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.72)';
+        spBtn.style.borderColor = paper.isDark ? 'rgba(212,189,144,0.28)' : 'rgba(212,189,144,0.55)';
+        spBtn.style.color = paper.strong;
+
+        // Reveal mode boxes
+        ['legendBox', 'customBox'].forEach((id) => {
+          const el = document.getElementById(id);
+          el.style.backgroundColor = paper.panelBg;
+          el.style.borderColor = paper.panelBorder;
+        });
+
+        document.getElementById('flowerLegendTitle').style.color = paper.strong;
+        document.getElementById('flowerCountBadge').style.color = paper.muted;
+        document.getElementById('selectedFlowerMeaning').style.color = paper.strong;
+        document.getElementById('ribbonLabel').style.color = paper.strong;
+        document.getElementById('paperLabel').style.color = paper.strong;
+
+        const ded = document.getElementById('dedicationInput');
+        ded.style.color = paper.strong;
+        ded.style.borderColor = paper.panelBorder;
+
+        ['shuffleBtn', 'replayBtn', 'editBackBtn'].forEach((id) => {
+          const b = document.getElementById(id);
+          b.style.borderColor = paper.panelBorder;
+          b.style.color = paper.strong;
+          b.style.backgroundColor = paper.isDark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.7)';
+        });
+      }
+
+      // =========================================================================
+      // 11. 1080x1920 PNG KEEPSAKE EXPORTER
+      // =========================================================================
+      function exportBouquetPNG() {
+        if (state.letters.length === 0) return;
+        const expW = 1080;
+        const expH = 1920;
+        const canvas = createOffscreen(expW, expH);
+        const ctx = canvas.getContext('2d');
+        const paper = PAPER_THEMES.find((p) => p.id === state.paperId) || PAPER_THEMES[0];
+        const t = I18N[state.lang];
+
+        // 1. Paper backdrop
+        ctx.fillStyle = paper.bg;
+        ctx.fillRect(0, 0, expW, expH);
+
+        // Subtle watercolor cotton paper specks
+        const grng = mulberry32(888);
+        for (let i = 0; i < 1800; i++) {
+          ctx.fillStyle = paper.isDark
+            ? `rgba(255,255,255,${grng() * 0.025})`
+            : `rgba(140,115,75,${grng() * 0.025})`;
+          ctx.fillRect(grng() * expW, grng() * expH, 2, 2);
+        }
+
+        // Thin delicate gold frame border
+        ctx.strokeStyle = paper.corner;
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(44, 44, expW - 88, expH - 88);
+
+        // 2. Top Sparkle + Title + Name
+        ctx.save();
+        ctx.fillStyle = paper.title;
+        ctx.translate(expW / 2, 138);
+        ctx.beginPath();
+        ctx.moveTo(0, -18);
+        ctx.quadraticCurveTo(2, -2, 18, 0);
+        ctx.quadraticCurveTo(2, 2, 0, 18);
+        ctx.quadraticCurveTo(-2, 2, -18, 0);
+        ctx.quadraticCurveTo(-2, -2, 0, -18);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = paper.muted;
+        ctx.textAlign = 'center';
+        ctx.font = '400 22px Didot, "Bodoni MT", "Palatino Linotype", Georgia, serif';
+        ctx.fillText(t.exportSubtitle.split('').join(' '), expW / 2, 198);
+
+        const nameText = state.letters.map((l) => l.ch).join('').replace(/ /g, '   ');
+        const spacedName = nameText.split('').join(' ');
+        const nameFontSize = nameText.length > 11 ? 52 : 68;
+        ctx.fillStyle = paper.title;
+        ctx.font = `400 ${nameFontSize}px Didot, "Bodoni MT", "Palatino Linotype", Georgia, serif`;
+        ctx.fillText(spacedName, expW / 2, 286);
+
+        const dedNote = document.getElementById('dedicationInput').value.trim() || t.defaultDedication;
+        ctx.fillStyle = paper.subtitle;
+        ctx.font = 'italic 28px "Palatino Linotype", Georgia, serif';
+        ctx.fillText(dedNote, expW / 2, 342);
+
+        // 3. Render crisp full-resolution bouquet centered
+        ctx.save();
+        ctx.translate(expW / 2 - (LOGICAL_W * 1.92) / 2, 390);
+        ctx.scale(1.92, 1.92);
+        renderBouquetScene(ctx, LOGICAL_W, LOGICAL_H, 0, { forExport: true });
+        ctx.restore();
+
+        // 4. Bottom Botanical Legend
+        ctx.strokeStyle = paper.panelBorder;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(220, 1555);
+        ctx.lineTo(expW - 220, 1555);
+        ctx.stroke();
+
+        const uniqueSpecies = [];
+        const seen = new Set();
+        state.letters.forEach((l) => {
+          if (!seen.has(l.ch) && SPECIES[l.ch]) {
+            seen.add(l.ch);
+            uniqueSpecies.push(state.lang === 'tr' ? SPECIES[l.ch].nameTR : SPECIES[l.ch].nameEN);
+          }
+        });
+
+        ctx.fillStyle = paper.strong;
+        ctx.font = '400 26px "Palatino Linotype", Georgia, serif';
+        const lineText = uniqueSpecies.join('  ·  ');
+        // Wrap if long
+        const words = lineText.split('  ·  ');
+        let line1 = '';
+        let line2 = '';
+        words.forEach((w) => {
+          if ((line1 + w).length < 44) {
+            line1 = line1 ? `${line1}  ·  ${w}` : w;
+          } else {
+            line2 = line2 ? `${line2}  ·  ${w}` : w;
+          }
+        });
+        ctx.fillText(line1, expW / 2, 1625);
+        if (line2) {
+          ctx.fillText(line2, expW / 2, 1672);
+        }
+
+        ctx.fillStyle = paper.muted;
+        ctx.font = '400 20px "Palatino Linotype", Georgia, serif';
+        ctx.fillText(`${state.letters.length} / ${MAX_CHARS}  ·  NAME IN BLOOM`, expW / 2, 1810);
+
+        const slug = state.letters
+          .map((l) => (l.ch === ' ' ? '-' : l.ch.toLowerCase()))
+          .join('')
+          .replace(/[^a-zçğıöşü0-9-]/gi, '') || 'bouquet';
+
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (!blob) return;
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `name-in-bloom-${slug}.png`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+          }, 'image/png');
+        } else {
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = `name-in-bloom-${slug}.png`;
+          a.click();
+        }
+      }
+
+      // =========================================================================
+      // 12. MASTER UI SYNCHRONIZER
+      // =========================================================================
+      function updateUI() {
+        const t = I18N[state.lang];
+        const paper = PAPER_THEMES.find((p) => p.id === state.paperId) || PAPER_THEMES[0];
+
+        // Language toggle buttons
+        const trBtn = document.getElementById('langTrBtn');
+        const enBtn = document.getElementById('langEnBtn');
+        if (state.lang === 'tr') {
+          trBtn.className = 'px-2.5 py-1 rounded-full text-xs font-medium tracking-wider transition-colors cursor-pointer bg-[var(--primary,#9A7D4E)] text-[var(--primary-foreground,#FFFFFF)]';
+          enBtn.className = 'px-2.5 py-1 rounded-full text-xs font-medium tracking-wider transition-colors cursor-pointer text-[var(--muted-foreground,#75654E)] hover:text-[var(--foreground,#2C261F)]';
+        } else {
+          enBtn.className = 'px-2.5 py-1 rounded-full text-xs font-medium tracking-wider transition-colors cursor-pointer bg-[var(--primary,#9A7D4E)] text-[var(--primary-foreground,#FFFFFF)]';
+          trBtn.className = 'px-2.5 py-1 rounded-full text-xs font-medium tracking-wider transition-colors cursor-pointer text-[var(--muted-foreground,#75654E)] hover:text-[var(--foreground,#2C261F)]';
+        }
+
+        // Sound button
+        document.getElementById('soundIconOn').classList.toggle('hidden', !state.soundEnabled);
+        document.getElementById('soundIconOff').classList.toggle('hidden', state.soundEnabled);
+        document.getElementById('soundLabel').textContent = state.soundEnabled ? t.soundOn : t.soundOff;
+
+        // Quick reset button
+        const resetBtn = document.getElementById('quickResetBtn');
+        if (state.letters.length > 0) {
+          resetBtn.classList.remove('hidden');
+          resetBtn.classList.add('flex');
+        } else {
+          resetBtn.classList.add('hidden');
+          resetBtn.classList.remove('flex');
+        }
+        document.getElementById('resetLabel').textContent = t.reset;
+
+        // Header & Name Readout
+        document.getElementById('headerTitle').textContent = state.mode === 'reveal'
+          ? state.letters.map((l) => (l.ch === ' ' ? '\u00A0\u00A0' : l.ch)).join(' ')
+          : t.title;
+
+        const readout = document.getElementById('nameReadout');
+        if (state.letters.length === 0) {
+          readout.innerHTML = '';
+          readout.textContent = t.placeholder;
+          readout.style.color = paper.subtitle;
+        } else if (state.mode === 'reveal') {
+          readout.innerHTML = '';
+          readout.textContent = document.getElementById('dedicationInput').value.trim() || t.defaultDedication;
+          readout.style.color = paper.subtitle;
+        } else {
+          const text = state.letters.map((l) => l.ch).join('');
+          readout.innerHTML = '';
+          const span = document.createElement('span');
+          span.textContent = text;
+          const caret = document.createElement('span');
+          caret.className = 'caret-blink inline-block w-[1.5px] h-[14px] align-middle ml-1';
+          caret.style.backgroundColor = paper.title;
+          readout.appendChild(span);
+          readout.appendChild(caret);
+          readout.style.color = paper.strong;
+        }
+
+        // Compose vs Reveal sections
+        const composeEl = document.getElementById('composeControls');
+        const revealEl = document.getElementById('revealControls');
+        if (state.mode === 'compose') {
+          composeEl.classList.remove('hidden');
+          composeEl.classList.add('flex');
+          revealEl.classList.add('hidden');
+          revealEl.classList.remove('flex');
+        } else {
+          composeEl.classList.add('hidden');
+          composeEl.classList.remove('flex');
+          revealEl.classList.remove('hidden');
+          revealEl.classList.add('flex');
+          renderFlowerLegend();
+          renderSwatches();
+        }
+
+        // Status counter
+        const padded = String(state.letters.length).padStart(2, '0');
+        document.getElementById('charCounter').textContent = `${padded} / ${MAX_CHARS}`;
+        document.getElementById('tapHintLabel').textContent = t.tapHint;
+        document.getElementById('spaceKeyLabel').textContent = t.spaceKey;
+        document.getElementById('footerCaption').textContent = t.footerCaption;
+
+        // Reveal labels
+        document.getElementById('flowerLegendTitle').textContent = t.flowerLegendTitle;
+        document.getElementById('ribbonLabel').textContent = t.ribbonLabel;
+        document.getElementById('paperLabel').textContent = t.paperLabel;
+        document.getElementById('shuffleLabel').textContent = t.shuffle;
+        document.getElementById('replayLabel').textContent = t.replay;
+        document.getElementById('editLabel').textContent = t.edit;
+        document.getElementById('downloadLabel').textContent = t.download;
+        document.getElementById('dedicationInput').placeholder = t.dedicationPlaceholder;
+
+        // OK Button active state
+        const okBtn = document.getElementById('confirmOkBtn');
+        if (okBtn) {
+          okBtn.textContent = t.ok;
+          if (state.letters.length > 0) {
+            okBtn.disabled = false;
+            okBtn.style.background = 'linear-gradient(180deg, #D5BC8C 0%, #C0A36E 100%)';
+            okBtn.style.color = '#FFFFFF';
+            okBtn.style.boxShadow = '0 3px 10px -2px rgba(176,143,84,0.45)';
+            okBtn.style.cursor = 'pointer';
+            okBtn.style.opacity = '1';
+          } else {
+            okBtn.disabled = true;
+            okBtn.style.background = paper.isDark ? '#3B423D' : '#E3D4B7';
+            okBtn.style.color = paper.isDark ? '#9BA39D' : '#FFFFFF';
+            okBtn.style.boxShadow = 'none';
+            okBtn.style.cursor = 'default';
+            okBtn.style.opacity = '0.78';
+          }
+        }
+      }
+
+      // =========================================================================
+      // 13. EVENT BINDINGS & INIT
+      // =========================================================================
+      document.getElementById('langTrBtn').addEventListener('click', () => {
+        if (state.lang === 'tr') return;
+        state.lang = 'tr';
+        document.documentElement.lang = 'tr';
+        renderKeyboard();
+        if (state.mode === 'reveal') {
+          renderFlowerLegend();
+          renderSwatches();
+        }
+        updateUI();
+      });
+
+      document.getElementById('langEnBtn').addEventListener('click', () => {
+        if (state.lang === 'en') return;
+        state.lang = 'en';
+        document.documentElement.lang = 'en';
+        renderKeyboard();
+        if (state.mode === 'reveal') {
+          renderFlowerLegend();
+          renderSwatches();
+        }
+        updateUI();
+      });
+
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        if (state.soundEnabled) playHarpPluck(4, true);
+        updateUI();
+      });
+
+      document.getElementById('quickResetBtn').addEventListener('click', clearAllCharacters);
+      document.getElementById('spaceKeyBtn').addEventListener('click', () => addCharacter(' '));
+      document.getElementById('editBackBtn').addEventListener('click', exitRevealMode);
+      document.getElementById('replayBtn').addEventListener('click', replayBouquetAnimation);
+      document.getElementById('shuffleBtn').addEventListener('click', shuffleBouquetArrangement);
+      document.getElementById('downloadPngBtn').addEventListener('click', exportBouquetPNG);
+
+      document.getElementById('dedicationInput').addEventListener('input', () => {
+        if (state.mode === 'reveal') {
+          const t = I18N[state.lang];
+          const val = document.getElementById('dedicationInput').value.trim();
+          document.getElementById('nameReadout').textContent = val || t.defaultDedication;
+        }
+      });
+
+      // Physical keyboard support (guarded against input fields)
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea') return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        if (state.mode === 'reveal') {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            exitRevealMode();
+          }
+          return;
+        }
+
+        if (e.key === 'Backspace') {
+          e.preventDefault();
+          removeLastCharacter();
+        } else if (e.key === 'Enter') {
+          if (state.letters.length > 0) {
+            e.preventDefault();
+            enterRevealMode();
+          }
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          addCharacter(' ');
+        } else if (e.key.length === 1) {
+          const norm = normalizeChar(e.key);
+          if (norm) {
+            e.preventDefault();
+            addCharacter(norm);
+          }
+        }
+      });
+
+      window.addEventListener('resize', syncCanvasDPI);
+      window.addEventListener('themechange', () => {
+        syncCanvasDPI();
+        applyPaperTheme();
+        updateUI();
+      });
+
+      // Bootstrap
+      syncCanvasDPI();
+      applyPaperTheme();
+      renderKeyboard();
+      renderSwatches();
+      updateUI();
+      requestAnimationFrame(animationTick);
+    })();
+  </script>
+</body>
+</html>
