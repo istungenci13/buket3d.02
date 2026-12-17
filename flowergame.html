@@ -1203,7 +1203,7 @@
         }
       ];
 
-      // Curated multi-tone watercolor palettes for special name overrides ("Şevval" -> Blue, "Bahar" -> Pink)
+      // Curated multi-tone watercolor palettes for special name overrides ("" -> Blue, "Bahar" -> Pink)
       const BLUE_PALETTES = [
         { outer: '#EEF6FD', mid: '#BBD9F2', inner: '#76A9D9', rim: '#4E7FB2', center: '#F2D682', accent: '#FAEDC2', stem: '#6E896C', leaf: '#7FA07A' },
         { outer: '#E8F0FC', mid: '#9EBCEB', inner: '#5D87CC', rim: '#3D63A6', center: '#E8C56E', accent: '#FAF0C4', stem: '#6B8669', leaf: '#7B9877' },
@@ -2276,7 +2276,7 @@
           .replace(/[Öö]/g, 'o')
           .replace(/[Çç]/g, 'c')
           .toLowerCase();
-        if (norm === 'sevval') return 'blue';
+        if (norm === '') return 'blue';
         if (norm === 'bahar') return 'pink';
         return null;
       }
