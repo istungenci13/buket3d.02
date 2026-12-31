@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İSTÜN · GANO &amp; GPA Hesaplayıcı</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       APPLE-INSPIRED MINIMALIST TOKENS (GÜNDÜZ & GECE)
+       ========================================================================== */
+    :root {
+      --bg: #FFFFFF;
+      --bg-soft: #F5F5F7;
+      --bg-card: #FFFFFF;
+      --bg-input: #F5F5F7;
+      --nav-bg: rgba(255, 255, 255, 0.78);
+      --ink: #1D1D1F;
+      --ink-2: #6E6E73;
+      --ink-3: #86868B;
+      --line: rgba(29, 29, 31, 0.09);
+      --line-strong: rgba(29, 29, 31, 0.16);
+      --accent: #0071E3;
+      --accent-hover: #0077ED;
+      --accent-soft: rgba(0, 113, 227, 0.10);
+      --pass: #1D8F4E;
+      --pass-soft: rgba(29, 143, 78, 0.10);
+      --cond: #B26A00;
+      --cond-soft: rgba(178, 106, 0, 0.11);
+      --fail: #D70015;
+      --fail-soft: rgba(215, 0, 21, 0.10);
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 12px 36px -12px rgba(0, 0, 0, 0.10);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --radius-pill: 980px;
+      --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #000000;
+      --bg-soft: #161617;
+      --bg-card: #1C1C1E;
+      --bg-input: #242426;
+      --nav-bg: rgba(18, 18, 20, 0.78);
+      --ink: #F5F5F7;
+      --ink-2: #A1A1A6;
+      --ink-3: #6E6E73;
+      --line: rgba(255, 255, 255, 0.10);
+      --line-strong: rgba(255, 255, 255, 0.18);
+      --accent: #2997FF;
+      --accent-hover: #40A2FF;
+      --accent-soft: rgba(41, 151, 255, 0.16);
+      --pass: #30D158;
+      --pass-soft: rgba(48, 209, 88, 0.14);
+      --cond: #FFD60A;
+      --cond-soft: rgba(255, 214, 10, 0.14);
+      --fail: #FF453A;
+      --fail-soft: rgba(255, 69, 58, 0.15);
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 16px 40px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Helvetica Neue', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+      line-height: 1.5;
+      transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+    }
+
+    /* ==========================================================================
+       FROSTED APPLE GLOBAL BAR (WITH TOP-RIGHT GÜNDÜZ / GECE)
+       ========================================================================== */
+    .global-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 54px;
+      background: var(--nav-bg);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner {
+      max-width: 1320px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 clamp(16px, 3.5vw, 36px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+    .nav-crumb {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      display: none;
+    }
+    @media (min-width: 640px) {
+      .nav-crumb { display: inline; }
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill-btn {
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s var(--ease), color 0.2s var(--ease), opacity 0.2s, transform 0.2s;
+    }
+    .pill-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    .pill-primary:hover { background: var(--accent-hover); }
+    .pill-subtle {
+      background: var(--bg-soft);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .pill-subtle:hover { background: var(--line); }
+
+    /* Apple-style Segmented Theme Switcher */
+    .theme-segment {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+    }
+    .theme-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      border-radius: var(--radius-pill);
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.22s var(--ease), color 0.22s var(--ease), box-shadow 0.22s;
+    }
+    .theme-btn.is-active {
+      background: var(--bg-card);
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.10);
+      font-weight: 600;
+    }
+
+    .fade-view {
+      animation: appleReveal 0.5s var(--ease-out) both;
+    }
+    @keyframes appleReveal {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       VIEW 1: LANDING SCREEN (GÜZ vs BAHAR — APPLE KEYNOTE SIMPLICITY)
+       ========================================================================== */
+    .landing-wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: clamp(56px, 11vh, 112px) clamp(20px, 4vw, 36px) 96px;
+      text-align: center;
+    }
+    .eyebrow {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      margin: 0 0 14px;
+    }
+    .landing-title {
+      margin: 0 auto;
+      max-width: 16ch;
+      font-size: clamp(2.4rem, 6vw, 4.4rem);
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+    }
+    .landing-sub {
+      margin: 18px auto 0;
+      max-width: 48ch;
+      font-size: clamp(1rem, 1.8vw, 1.2rem);
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+    .semester-grid {
+      margin-top: clamp(40px, 7vh, 64px);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      text-align: left;
+    }
+    @media (min-width: 720px) {
+      .semester-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
+    }
+    .semester-tile {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: clamp(28px, 4vw, 40px);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 32px;
+      transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out), border-color 0.25s;
+    }
+    .semester-tile:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--line-strong);
+    }
+    .tile-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      width: fit-content;
+    }
+    .tile-badge.is-ready { background: var(--pass-soft); color: var(--pass); }
+    .tile-badge.is-wip { background: var(--cond-soft); color: var(--cond); }
+    .tile-title {
+      margin: 16px 0 8px;
+      font-size: clamp(1.65rem, 3vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .tile-desc {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+    .tile-foot {
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .tile-link { color: var(--accent); font-weight: 600; }
+
+    /* ==========================================================================
+       VIEW 2: BAHAR DÖNEMİ (YAPIM AŞAMASINDA)
+       ========================================================================== */
+    .bahar-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: clamp(72px, 14vh, 132px) 20px;
+      text-align: center;
+    }
+    .bahar-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: clamp(36px, 6vw, 56px);
+    }
+
+    /* ==========================================================================
+       VIEW 3: GÜZ DÖNEMİ WORKSPACE (FAR-LEFT TABLE + APPLE EDITORIAL MAIN)
+       ========================================================================== */
+    .workspace-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: clamp(28px, 4vw, 44px) clamp(16px, 3.5vw, 36px) 84px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+    @media (min-width: 1080px) {
+      .workspace-wrap {
+        grid-template-columns: 292px minmax(0, 1fr);
+        gap: 40px;
+      }
+    }
+
+    /* Far-Left Sticky Column (Conversion Table + Tip Note) */
+    .left-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    @media (min-width: 1080px) {
+      .left-rail {
+        position: sticky;
+        top: 74px;
+      }
+    }
+    .conv-aside {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+    }
+    .sidebar-note-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-note-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .sidebar-note-card.is-warning {
+      border-color: var(--cond-soft);
+      background: var(--cond-soft);
+    }
+    .sidebar-note-card.is-warning .sidebar-note-badge {
+      color: var(--cond);
+    }
+    .sidebar-note-text {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+    .sidebar-note-text strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .sidebar-note-link {
+      align-self: flex-start;
+      background: none;
+      border: none;
+      padding: 2px 0 0;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+    }
+    .sidebar-note-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .conv-title {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+    .conv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .conv-table th {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-3);
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--line-strong);
+      text-align: left;
+    }
+    .conv-table th:nth-child(2) { text-align: center; }
+    .conv-table th:nth-child(3) { text-align: right; }
+    .conv-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--line);
+      font-variant-numeric: tabular-nums;
+      transition: background 0.16s, color 0.16s;
+    }
+    .conv-table td:nth-child(2) { text-align: center; color: var(--ink-2); }
+    .conv-table td:nth-child(3) { text-align: right; font-weight: 600; }
+    .conv-table tr.is-lit td {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .abbr-wrap {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+    .abbr-title {
+      margin: 0 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .abbr-list {
+      margin: 0;
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .abbr-row {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 8px;
+    }
+    .abbr-row dt { font-weight: 600; color: var(--ink); }
+    .abbr-row dd { margin: 0; color: var(--ink-2); }
+
+    /* Main Column */
+    .ws-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .ws-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    .ws-title {
+      margin: 4px 0 0;
+      font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+    }
+
+    /* Apple-style Segmented Tab Strip */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .tab-segment {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      max-width: 100%;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      border-radius: var(--radius-pill);
+      padding: 9px 18px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.22s var(--ease), color 0.22s, box-shadow 0.22s;
+    }
+    .tab-btn.is-active {
+      background: var(--bg-card);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    /* KPI Hero Band (Quiet Apple Elegance) */
+    .kpi-band {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: clamp(24px, 3.5vw, 36px);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    @media (min-width: 780px) {
+      .kpi-band {
+        grid-template-columns: 1.2fr 1fr 1fr;
+        gap: 0;
+      }
+      .kpi-cell + .kpi-cell {
+        border-left: 1px solid var(--line);
+        padding-left: 28px;
+      }
+      .kpi-cell:first-child { padding-right: 24px; }
+    }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-bottom: 6px;
+    }
+    .kpi-num {
+      font-size: clamp(2.4rem, 4.5vw, 3.4rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+    .kpi-sub {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    /* Clean Hairline Course List (NOT bulky repetitive cards) */
+    .list-surface {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 8px clamp(16px, 2.5vw, 28px);
+      box-shadow: var(--shadow-sm);
+    }
+    .course-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+      transition: background 0.16s;
+    }
+    .course-row:last-child { border-bottom: none; }
+    @media (max-width: 680px) {
+      .course-row { grid-template-columns: 1fr; gap: 12px; }
+    }
+    .course-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .code-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      letter-spacing: 0.02em;
+    }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+    }
+    .st-idle { background: var(--bg-soft); color: var(--ink-3); }
+    .st-pass { background: var(--pass-soft); color: var(--pass); }
+    .st-cond { background: var(--cond-soft); color: var(--cond); }
+    .st-fail { background: var(--fail-soft); color: var(--fail); }
+
+    .course-name {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    .course-sub {
+      margin-top: 3px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+    .course-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .unit-chip {
+      background: var(--bg-soft);
+      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      text-align: center;
+      min-width: 56px;
+    }
+    .unit-chip span {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-3);
+      letter-spacing: 0.03em;
+    }
+    .unit-chip strong {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .grade-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--bg-soft);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 30px 10px 14px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      min-width: 118px;
+      cursor: pointer;
+      background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 50%), linear-gradient(135deg, var(--ink-2) 50%, transparent 50%);
+      background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .grade-select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .grade-select.sel-pass { border-color: var(--pass); color: var(--pass); }
+    .grade-select.sel-cond { border-color: var(--cond); color: var(--cond); }
+    .grade-select.sel-fail { border-color: var(--fail); color: var(--fail); }
+    .grade-select option { background: var(--bg-card); color: var(--ink); }
+
+    /* Status Note Banner */
+    .status-banner {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+    .status-banner strong { color: var(--ink); display: block; margin-bottom: 2px; font-size: 14px; }
+
+    /* Lower Two-Column Panel: Prior GANO + Distribution */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 860px) {
+      .lower-grid { grid-template-columns: 1.15fr 0.85fr; }
+    }
+    .panel-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .input-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    .field-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-bottom: 6px;
+    }
+    .apple-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .apple-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .target-readout {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+    .target-readout strong { color: var(--ink); }
+
+    /* Clean Apple-style Grade Distribution Bars */
+    .dist-bars {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      align-items: end;
+      min-height: 148px;
+      padding-top: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .dist-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 6px;
+    }
+    .dist-val {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .dist-bar {
+      width: 100%;
+      max-width: 24px;
+      min-height: 4px;
+      border-radius: 6px 6px 2px 2px;
+      background: var(--line-strong);
+      transition: height 0.4s var(--ease-out), background 0.25s;
+    }
+    .dist-bar.c-pass { background: var(--accent); }
+    .dist-bar.c-cond { background: var(--cond); }
+    .dist-bar.c-fail { background: var(--fail); }
+    .dist-labels {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    /* ==========================================================================
+       TAB 2: DERS ORTALAMA NOTU HESAPLAMA
+       ========================================================================== */
+    .avg-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 760px) {
+      .avg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .avg-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .avg-card:hover {
+      border-color: var(--line-strong);
+      box-shadow: var(--shadow-sm);
+    }
+    .avg-inputs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .avg-progress {
+      height: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--line);
+      overflow: hidden;
+    }
+    .avg-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      transition: width 0.35s var(--ease-out), background 0.25s;
+    }
+    .avg-foot {
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.is-open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 210;
+      background: var(--ink);
+      color: var(--bg);
+      border-radius: var(--radius-pill);
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.22s, transform 0.22s;
+    }
+    .toast.is-on { opacity: 1; transform: translateY(0); }
+
+    .ws-footer {
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .site-disclaimer-footer {
+      margin-top: 36px;
+      border-top: 1px solid var(--line);
+      background: var(--bg-subtle);
+      color: var(--ink-3);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .site-disclaimer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: center;
+    }
+    .site-disclaimer-inner p {
+      margin: 0;
+    }
+    .site-disclaimer-inner strong {
+      color: var(--ink-2);
+      font-weight: 600;
+    }
+
+    .is-hidden { display: none !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; color: #000000 !important; }
+      .workspace-wrap { display: block !important; padding: 0 !important; }
+      .conv-aside { position: static !important; margin-bottom: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Frosted Apple-Style Top Bar -->
+  <header class="global-nav no-print">
+    <div class="nav-inner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button id="goHomeBtn" type="button" class="brand-btn" title="Dönem seçimine dön">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>İSTÜN · GANO Hesaplayıcı</span>
+        </button>
+        <span id="navCrumb" class="nav-crumb">· Dönem Seçimi</span>
+      </div>
+
+      <!-- Top-Right: Back + Gündüz / Gece Theme Switch -->
+      <div class="nav-right">
+        <button id="switchSemesterTopBtn" type="button" class="pill-btn pill-subtle is-hidden">‹ Dönemler</button>
+        <div class="theme-segment" role="group" aria-label="Tema seçimi">
+          <button id="lightThemeBtn" type="button" class="theme-btn is-active" title="Aydınlık (Gündüz) Tema">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+            <span>Gündüz</span>
+          </button>
+          <button id="darkThemeBtn" type="button" class="theme-btn" title="Karanlık (Gece) Tema">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span>Gece</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       VIEW 1: LANDING SCREEN (GÜZ vs BAHAR DÖNEM SEÇİMİ)
+       ======================================================================== -->
+  <main id="landingView" class="landing-wrap fade-view">
+    <p class="eyebrow">İSTÜN · 2026–2027 Akademik Yılı</p>
+    <h1 class="landing-title">Hangi dönemi hesaplamak istiyorsun?</h1>
+    <p class="landing-sub">
+      Güz dönemi derslerin, kredileri, AKTS değerleri ve sınav ağırlıkları hazır. Sadece notlarını gir ve ortalamanı anında gör.
+    </p>
+
+    <div class="semester-grid">
+      <button id="selectGuzBtn" type="button" class="semester-tile">
+        <div>
+          <span class="tile-badge is-ready">9 Ders Hazır</span>
+          <h2 class="tile-title">Güz Dönemi</h2>
+          <p class="tile-desc">
+            GPA / GANO Hesaplama ve Ders Ortalama Notu Hesaplama sekmeleri. Tüm dersler ve sınav yüzdeleri önceden yüklü.
+          </p>
+        </div>
+        <div class="tile-foot">
+          <span style="color:var(--ink-2);">21 Kredi · 28 AKTS</span>
+          <span class="tile-link">Güz Dönemine Gir &rsaquo;</span>
+        </div>
+      </button>
+
+      <button id="selectBaharBtn" type="button" class="semester-tile">
+        <div>
+          <span class="tile-badge is-wip">Yapım Aşamasında</span>
+          <h2 class="tile-title">Bahar Dönemi</h2>
+          <p class="tile-desc">
+            Bahar dönemi ders listesi ve değerlendirme ağırlıkları yakında eklenecek.
+          </p>
+        </div>
+        <div class="tile-foot">
+          <span style="color:var(--ink-3);">Henüz eklenmedi</span>
+          <span class="tile-link">İncele &rsaquo;</span>
+        </div>
+      </button>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       VIEW 2: BAHAR DÖNEMİ (YAPIM AŞAMASINDA)
+       ======================================================================== -->
+  <section id="baharView" class="bahar-wrap is-hidden fade-view">
+    <div class="bahar-box">
+      <span class="tile-badge is-wip" style="margin:0 auto 18px;">Bahar Dönemi</span>
+      <h1 style="margin:0 0 12px;font-size:clamp(2rem,4.5vw,3rem);font-weight:700;letter-spacing:-0.035em;">Yapım Aşamasında</h1>
+      <p style="margin:0 auto 30px;max-width:44ch;font-size:15.5px;color:var(--ink-2);line-height:1.6;">
+        Bahar dönemi dersleri ve sınav ağırlıkları henüz eklenmedi. Şimdilik Güz Dönemi üzerinden tüm GPA ve ders ortalaması hesaplamalarını yapabilirsin.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
+        <button id="baharBackBtn" type="button" class="pill-btn pill-subtle" style="padding:11px 20px;">‹ Dönem Seçimine Dön</button>
+        <button id="baharToGuzBtn" type="button" class="pill-btn pill-primary" style="padding:11px 22px;">Güz Dönemine Geç &rsaquo;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       VIEW 3: GÜZ DÖNEMİ WORKSPACE
+       ======================================================================== -->
+  <div id="guzView" class="workspace-wrap is-hidden fade-view">
+
+    <!-- FAR LEFT: VERBATIM NOT DÖNÜŞÜM TABLOSU + KISALTMALAR + İPUCU NOTU -->
+    <aside class="left-rail" aria-label="Not Dönüşüm Tablosu ve Bilgilendirme">
+      <div class="conv-aside">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <h2 class="conv-title">Not Dönüşüm Tablosu – Tıp Fakültesi Dışındaki Akademik Birimler</h2>
+        <button id="toggleSidebarMobileBtn" type="button" class="pill-btn pill-subtle no-print" style="padding:4px 10px;font-size:11px;flex-shrink:0;">Gizle</button>
+      </div>
+
+      <div id="sidebarTableContent">
+        <table class="conv-table">
+          <thead>
+            <tr>
+              <th>Başarı Puanı</th>
+              <th>Başarı Katsayısı</th>
+              <th>Harf Notu</th>
+            </tr>
+          </thead>
+          <tbody id="convTableBody">
+            <tr data-conv-row="AA"><td>90-100</td><td>4,00</td><td>AA</td></tr>
+            <tr data-conv-row="BA"><td>85-89</td><td>3,50</td><td>BA</td></tr>
+            <tr data-conv-row="BB"><td>80-84</td><td>3,00</td><td>BB</td></tr>
+            <tr data-conv-row="CB"><td>70-79</td><td>2,50</td><td>CB</td></tr>
+            <tr data-conv-row="CC"><td>60-69</td><td>2,00</td><td>CC</td></tr>
+            <tr data-conv-row="DC"><td>55-59</td><td>1,50</td><td style="color:var(--cond);">DC</td></tr>
+            <tr data-conv-row="DD"><td>50-54</td><td>1,00</td><td style="color:var(--cond);">DD</td></tr>
+            <tr data-conv-row="FF"><td>0-49</td><td>0,00</td><td style="color:var(--fail);">FF</td></tr>
+          </tbody>
+        </table>
+
+        <div class="abbr-wrap">
+          <h3 class="abbr-title">Kısaltmalar</h3>
+          <dl class="abbr-list">
+            <div class="abbr-row"><dt>G</dt><dd>Geçti</dd></div>
+            <div class="abbr-row"><dt>T</dt><dd>Transfer</dd></div>
+            <div class="abbr-row"><dt>ERA</dt><dd>Erasmus</dd></div>
+            <div class="abbr-row"><dt>R</dt><dd>Tekrar alınan ders</dd></div>
+            <div class="abbr-row"><dt>K</dt><dd>Kaldı</dd></div>
+            <div class="abbr-row"><dt>P</dt><dd>Sınav olmayan dersten geçti</dd></div>
+          </dl>
+        </div>
+      </div>
+      </div>
+
+      <div class="sidebar-note-card">
+        <span class="sidebar-note-badge">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>Bilgilendirme</span>
+        </span>
+        <p class="sidebar-note-text">
+          4'lük sistemdeki harf notunuzu bilmiyorsanız, <strong>Ders Ortalama Notu Hesaplama</strong> kısmından sınav ve ödev puanlarınızı girin; harf notunuzu otomatik olarak hesaplayıp yerleştirelim.
+        </p>
+        <button id="sidebarToAvgBtn" type="button" class="sidebar-note-link no-print">Ders Ortalama Notuna Git &rsaquo;</button>
+      </div>
+
+      <div class="sidebar-note-card is-warning">
+        <span class="sidebar-note-badge">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Önemli · Final Barajı</span>
+        </span>
+        <p class="sidebar-note-text">
+          Final sınavından <strong>50 ve altı</strong> not alınması durumunda <strong>bütünleme</strong> veya <strong>not yükseltme sınavı</strong> gerekir. Girilmediği takdirde ders alttan alınır ya da bir sonraki bütünleme sınavı beklenir.
+        </p>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="ws-main">
+      <div class="ws-header">
+        <div>
+          <p class="eyebrow" style="margin:0;">İSTÜN · 2026–2027 Güz Dönemi</p>
+          <h1 class="ws-title">GANO &amp; Ders Ortalaması</h1>
+        </div>
+        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="resetBtn" type="button" class="pill-btn pill-subtle">Notları Sıfırla</button>
+          <button id="printBtn" type="button" class="pill-btn pill-primary">Yazdır / PDF</button>
+        </div>
+      </div>
+
+      <!-- Segmented Tabs + AKTS/Kredi Weight Switch -->
+      <nav class="controls-bar no-print" aria-label="Sekmeler">
+        <div class="tab-segment">
+          <button id="tabGpaBtn" type="button" class="tab-btn is-active">GPA Hesaplama</button>
+          <button id="tabCourseAvgBtn" type="button" class="tab-btn">Ders Ortalama Notu Hesaplama</button>
+        </div>
+
+        <div class="theme-segment" role="group" aria-label="GPA ağırlık türü">
+          <button id="weightAktsBtn" type="button" class="theme-btn is-active">AKTS (28)</button>
+          <button id="weightKrediBtn" type="button" class="theme-btn">Kredi (21)</button>
+        </div>
+      </nav>
+
+      <!-- TAB 1: GPA / GANO HESAPLAMA -->
+      <div id="gpaTabPanel" style="display:flex;flex-direction:column;gap:24px;">
+        <!-- KPI Summary Band -->
+        <section class="kpi-band" aria-label="Özet İstatistikler">
+          <div class="kpi-cell">
+            <div class="kpi-label">Dönem Ortalaması (GPA)</div>
+            <div style="display:flex;align-items:baseline;gap:6px;">
+              <span id="semGpaValue" class="kpi-num">0.00</span>
+              <span style="font-size:14px;color:var(--ink-3);font-weight:500;">/ 4.00</span>
+            </div>
+            <div id="semStatusText" class="kpi-sub" style="color:var(--accent);font-weight:600;">Not bekleniyor</div>
+          </div>
+
+          <div class="kpi-cell">
+            <div class="kpi-label">Genel Ortalama (GANO)</div>
+            <div style="display:flex;align-items:baseline;gap:8px;">
+              <span id="cgpaValue" class="kpi-num">0.00</span>
+              <span id="cgpaDelta" style="font-size:13px;font-weight:600;"></span>
+            </div>
+            <div id="cgpaSubText" class="kpi-sub">Önceki dönem girilmedi</div>
+          </div>
+
+          <div class="kpi-cell">
+            <div class="kpi-label">Girilen Dersler</div>
+            <div id="enteredCountValue" class="kpi-num">0/9</div>
+            <div id="totalLoadText" class="kpi-sub">28 AKTS · 21 Kredi</div>
+          </div>
+        </section>
+
+        <!-- All 9 Pre-loaded Güz Courses -->
+        <section aria-label="Güz Dönemi Dersleri">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px;">
+            <h2 style="margin:0;font-size:20px;font-weight:700;letter-spacing:-0.02em;">Güz Dönemi Dersleri</h2>
+            <span style="font-size:13px;color:var(--ink-2);">
+              Puanla hesaplamak için <button id="jumpToAvgTabBtn" type="button" style="background:none;border:none;color:var(--accent);font-family:inherit;font-size:inherit;font-weight:600;cursor:pointer;padding:0;">Ders Ortalama Notu &rsaquo;</button>
+            </span>
+          </div>
+
+          <div id="gpaCourseList" class="list-surface"></div>
+
+          <div id="academicBanner" class="status-banner" style="margin-top:16px;">
+            <strong id="academicBannerTitle">Notlarını seçerek hemen başla</strong>
+            <span id="academicBannerDesc">9 Güz dönemi dersi hazır yüklendi. Harf notunu doğrudan seçebilir veya ikinci sekmeden sınav puanlarını girebilirsin.</span>
+          </div>
+        </section>
+
+        <!-- Prior GANO & Target Simulator + Distribution -->
+        <section class="lower-grid">
+          <div class="panel-box">
+            <div>
+              <h2 class="panel-title">Önceki Dönem &amp; Hedef GANO</h2>
+              <p style="margin:4px 0 0;font-size:13px;color:var(--ink-2);">Varsa önceki genel ortalamanı girerek dönem sonu GANO ve hedef simülasyonu yap.</p>
+            </div>
+
+            <div class="input-grid-2">
+              <div>
+                <label for="prevGpaInput" class="field-label">Önceki GANO</label>
+                <input id="prevGpaInput" type="number" min="0" max="4" step="0.01" placeholder="Örn. 3.10" class="apple-input" />
+              </div>
+              <div>
+                <label for="prevCreditsInput" class="field-label">Önceki Toplam AKTS / Kredi</label>
+                <input id="prevCreditsInput" type="number" min="0" max="400" step="0.5" placeholder="Örn. 30" class="apple-input" />
+              </div>
+            </div>
+
+            <div style="padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+                <label for="targetGpaInput" class="field-label" style="margin:0;">Hedef GANO</label>
+                <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" data-target="2.50" class="pill-btn pill-subtle preset-chip" style="padding:5px 11px;font-size:12px;">2.50</button>
+                  <button type="button" data-target="3.00" class="pill-btn pill-subtle preset-chip" style="padding:5px 11px;font-size:12px;">3.00 Onur</button>
+                  <button type="button" data-target="3.50" class="pill-btn pill-subtle preset-chip" style="padding:5px 11px;font-size:12px;">3.50 Y.Onur</button>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;">
+                <input id="targetGpaInput" type="number" min="0" max="4" step="0.05" value="3.00" class="apple-input" style="width:104px;flex-shrink:0;color:var(--accent);" />
+                <div id="targetResultBox" class="target-readout" style="flex:1;min-width:190px;">Hesaplanıyor...</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <div>
+              <h2 class="panel-title">Harf Notu Dağılımı</h2>
+              <p style="margin:4px 0 0;font-size:13px;color:var(--ink-2);">Girdiğin derslerin harf notlarına göre anlık dağılımı.</p>
+            </div>
+            <div id="distBars" class="dist-bars"></div>
+            <div id="distLabels" class="dist-labels"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: DERS ORTALAMA NOTU HESAPLAMA -->
+      <div id="courseAvgTabPanel" class="is-hidden" style="display:flex;flex-direction:column;gap:20px;">
+        <div class="status-banner" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;">
+          <div style="max-width:58ch;">
+            <strong>Otomatik GPA Senkronizasyonu Aktif</strong>
+            <span>Bir dersin tüm sınav/ödev puanlarını girdiğinde oluşan harf notu otomatik olarak GPA Hesaplama sekmesine aktarılır. Final boşsa CC (60) ve AA (90) için gereken minimum final notunu anında görürsün.</span>
+          </div>
+          <button id="goToGpaFromAvgBtn" type="button" class="pill-btn pill-primary">GPA Sonucunu Gör &rsaquo;</button>
+        </div>
+
+        <div id="courseAvgList" class="avg-grid"></div>
+      </div>
+
+      <footer class="ws-footer">
+        <span>Notların tarayıcında (localStorage) otomatik olarak güvenle saklanır.</span>
+        <span>İSTÜN Güz Dönemi · 9 Ders · 21 Kredi / 28 AKTS</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Site-Wide Unofficial Disclaimer Footer -->
+  <footer class="site-disclaimer-footer">
+    <div class="site-disclaimer-inner">
+      <p><strong>Resmi Olmayan Platform:</strong> Bu site İstanbul Sağlık ve Teknoloji Üniversitesi (İSTÜN) öğrencileri için hazırlanmış bağımsız bir hesaplama aracıdır; İSTÜN'ün resmi web sitesi değildir ve üniversite ile resmi bir bağı bulunmamaktadır.</p>
+      <p>Tüm hesaplamalar bilgilendirme amaçlıdır; kesin not ve GANO sonuçları için İSTÜN Öğrenci Bilgi Sistemi (OBS) esas alınmalıdır.</p>
+    </div>
+  </footer>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-sheet">
+      <h3 id="resetModalTitle" style="margin:0 0 8px;font-size:20px;font-weight:700;letter-spacing:-0.02em;">Notları Sıfırla</h3>
+      <p style="margin:0 0 22px;font-size:14px;line-height:1.55;color:var(--ink-2);">
+        Girdiğin tüm harf notları, sınav puanları ve önceki dönem bilgileri temizlenecek. 9 Güz dönemi dersi ve ağırlıkları korunur.
+      </p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button id="cancelResetBtn" type="button" class="pill-btn pill-subtle">Vazgeç</button>
+        <button id="confirmResetBtn" type="button" class="pill-btn" style="background:var(--fail);color:#FFFFFF;">Evet, Sıfırla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast no-print" role="status" aria-live="polite">
+    <span id="toastMessage">Kaydedildi</span>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'gano_apple_v5';
+
+      // Exact conversion table from uploaded image (No Artı/Eksi, No FD)
+      const GRADE_TABLE = [
+        { letter: 'AA', min: 90, max: 100, points: 4.00, status: 'pass' },
+        { letter: 'BA', min: 85, max: 89,  points: 3.50, status: 'pass' },
+        { letter: 'BB', min: 80, max: 84,  points: 3.00, status: 'pass' },
+        { letter: 'CB', min: 70, max: 79,  points: 2.50, status: 'pass' },
+        { letter: 'CC', min: 60, max: 69,  points: 2.00, status: 'pass' },
+        { letter: 'DC', min: 55, max: 59,  points: 1.50, status: 'cond' },
+        { letter: 'DD', min: 50, max: 54,  points: 1.00, status: 'cond' },
+        { letter: 'FF', min: 0,  max: 49,  points: 0.00, status: 'fail' }
+      ];
+
+      // Exact 9 Güz Dönemi courses with exact Kredi, AKTS & component weights
+      const GUZ_COURSES = [
+        {
+          id: 'mat101', code: 'MAT101', name: 'Matematik 101', kredi: 4, akts: 6,
+          components: [
+            { key: 'vize',  label: 'Vize',   weight: 30 },
+            { key: 'odev1', label: 'Ödev 1', weight: 15 },
+            { key: 'odev2', label: 'Ödev 2', weight: 15 },
+            { key: 'final', label: 'Final',  weight: 40 }
+          ]
+        },
+        {
+          id: 'fiz101', code: 'FIZ101', name: 'Fizik 101', kredi: 4, akts: 5,
+          components: [
+            { key: 'vize',  label: 'Vize',        weight: 30 },
+            { key: 'lab',   label: 'Laboratuvar', weight: 20 },
+            { key: 'quiz',  label: 'Quiz',        weight: 10 },
+            { key: 'final', label: 'Final',       weight: 40 }
+          ]
+        },
+        {
+          id: 'kim105', code: 'KIM105', name: 'Genel Kimya 1', kredi: 3, akts: 4,
+          components: [
+            { key: 'vize',  label: 'Vize',  weight: 40 },
+            { key: 'final', label: 'Final', weight: 60 }
+          ]
+        },
+        {
+          id: 'isg201', code: 'ISG201', name: 'İş Sağlığı ve Güvenliği 1', kredi: 2, akts: 2,
+          components: [
+            { key: 'odev',  label: 'Ödev',  weight: 40 },
+            { key: 'final', label: 'Final', weight: 60 }
+          ]
+        },
+        {
+          id: 'kry102', code: 'KRY102', name: 'Kariyer Planlama', kredi: 1, akts: 2,
+          components: [
+            { key: 'vize',  label: 'Vize',  weight: 50 },
+            { key: 'final', label: 'Final', weight: 50 }
+          ]
+        },
+        {
+          id: 'ata101', code: 'ATA101', name: 'İnkılap', kredi: 2, akts: 2,
+          components: [
+            { key: 'vize',  label: 'Vize',  weight: 40 },
+            { key: 'final', label: 'Final', weight: 60 }
+          ]
+        },
+        {
+          id: 'trd101', code: 'TRD101', name: 'Türk Dili', kredi: 2, akts: 2,
+          components: [
+            { key: 'vize',  label: 'Vize',  weight: 40 },
+            { key: 'final', label: 'Final', weight: 60 }
+          ]
+        },
+        {
+          id: 'kim107', code: 'KIM107', name: 'Genel Kimya Lab', kredi: 1, akts: 2,
+          components: [
+            { key: 'vize',  label: 'Vize',  weight: 40 },
+            { key: 'final', label: 'Final', weight: 60 }
+          ]
+        },
+        {
+          id: 'kim101', code: 'KIM101', name: 'Kimya Mühendisliğine Giriş', kredi: 2, akts: 3,
+          components: [
+            { key: 'vize',    label: 'Vize',    weight: 30 },
+            { key: 'proje',   label: 'Proje',   weight: 20 },
+            { key: 'yoklama', label: 'Yoklama', weight: 10 },
+            { key: 'final',   label: 'Final',   weight: 40 }
+          ]
+        }
+      ];
+
+      let state = {
+        view: 'landing',
+        activeTab: 'gpa',
+        theme: 'light',
+        weightBy: 'akts',
+        prevGpa: '',
+        prevCredits: '',
+        targetGpa: '3.00',
+        grades: {},
+        scores: {}
+      };
+
+      let toastTimer = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (p && typeof p === 'object') {
+            state.theme = p.theme === 'dark' ? 'dark' : 'light';
+            state.weightBy = p.weightBy === 'kredi' ? 'kredi' : 'akts';
+            state.prevGpa = p.prevGpa !== undefined ? String(p.prevGpa) : '';
+            state.prevCredits = p.prevCredits !== undefined ? String(p.prevCredits) : '';
+            state.targetGpa = p.targetGpa !== undefined ? String(p.targetGpa) : '3.00';
+            if (p.grades && typeof p.grades === 'object') state.grades = p.grades;
+            if (p.scores && typeof p.scores === 'object') state.scores = p.scores;
+          }
+        } catch (e) {
+          // Ignore storage errors
+        }
+        state.view = 'landing';
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            theme: state.theme,
+            weightBy: state.weightBy,
+            prevGpa: state.prevGpa,
+            prevCredits: state.prevCredits,
+            targetGpa: state.targetGpa,
+            grades: state.grades,
+            scores: state.scores
+          }));
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        document.getElementById('toastMessage').textContent = msg;
+        t.classList.add('is-on');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('is-on'), 2000);
+      }
+
+      function getGradeByLetter(letter) {
+        return GRADE_TABLE.find(g => g.letter === letter) || null;
+      }
+
+      function getGradeByScore(score) {
+        const r = Math.round(score);
+        if (r >= 90) return GRADE_TABLE[0];
+        if (r >= 85) return GRADE_TABLE[1];
+        if (r >= 80) return GRADE_TABLE[2];
+        if (r >= 70) return GRADE_TABLE[3];
+        if (r >= 60) return GRADE_TABLE[4];
+        if (r >= 55) return GRADE_TABLE[5];
+        if (r >= 50) return GRADE_TABLE[6];
+        return GRADE_TABLE[7];
+      }
+
+      function getCourseWeight(c) {
+        return state.weightBy === 'kredi' ? c.kredi : c.akts;
+      }
+
+      function computeCourseAvg(course) {
+        const cs = state.scores[course.id] || {};
+        let filledCount = 0;
+        let weightedSum = 0;
+        let nonFinalSum = 0;
+        let finalComp = null;
+        let finalFilled = false;
+        let finalVal = NaN;
+
+        course.components.forEach(comp => {
+          const raw = cs[comp.key];
+          const val = raw !== undefined && raw !== '' ? parseFloat(raw) : NaN;
+          if (comp.key === 'final') {
+            finalComp = comp;
+            if (!isNaN(val)) {
+              finalFilled = true;
+              finalVal = Math.max(0, Math.min(100, val));
+            }
+          }
+          if (!isNaN(val)) {
+            const clamped = Math.max(0, Math.min(100, val));
+            filledCount++;
+            weightedSum += (clamped * comp.weight) / 100;
+            if (comp.key !== 'final') nonFinalSum += (clamped * comp.weight) / 100;
+          }
+        });
+
+        const allFilled = filledCount === course.components.length;
+        const anyFilled = filledCount > 0;
+        const failedByFinal = finalFilled && finalVal < 50;
+        const gradeObj = failedByFinal
+          ? GRADE_TABLE[7]
+          : (anyFilled ? getGradeByScore(weightedSum) : null);
+
+        let neededForCC = null;
+        let neededForAA = null;
+        if (finalComp && !finalFilled && filledCount > 0) {
+          neededForCC = Math.ceil(((60 - nonFinalSum) * 100) / finalComp.weight);
+          neededForAA = Math.ceil(((90 - nonFinalSum) * 100) / finalComp.weight);
+        }
+
+        return { allFilled, anyFilled, weightedSum, gradeObj, failedByFinal, neededForCC, neededForAA };
+      }
+
+      function calculateStats() {
+        let activeWeight = 0;
+        let activePoints = 0;
+        let enteredCourses = 0;
+        let passedCount = 0;
+        let condCount = 0;
+        let failCount = 0;
+
+        GUZ_COURSES.forEach(c => {
+          const g = getGradeByLetter(state.grades[c.id] || '');
+          if (!g) return;
+          const w = getCourseWeight(c);
+          enteredCourses++;
+          activeWeight += w;
+          activePoints += w * g.points;
+          if (g.status === 'pass') passedCount++;
+          else if (g.status === 'cond') condCount++;
+          else failCount++;
+        });
+
+        const semGpa = activeWeight > 0 ? activePoints / activeWeight : 0;
+        const prevGpaNum = parseFloat(state.prevGpa);
+        const prevCreditsNum = parseFloat(state.prevCredits);
+        const hasPrev = !isNaN(prevGpaNum) && prevGpaNum >= 0 && prevGpaNum <= 4 && !isNaN(prevCreditsNum) && prevCreditsNum > 0;
+
+        let cgpa = semGpa;
+        let totalCumWeight = activeWeight;
+        if (hasPrev) {
+          totalCumWeight = prevCreditsNum + activeWeight;
+          cgpa = totalCumWeight > 0 ? ((prevGpaNum * prevCreditsNum) + activePoints) / totalCumWeight : 0;
+        }
+
+        return { activeWeight, semGpa, cgpa, totalCumWeight, hasPrev, prevGpaNum: hasPrev ? prevGpaNum : 0, prevCreditsNum: hasPrev ? prevCreditsNum : 0, enteredCourses, passedCount, condCount, failCount };
+      }
+
+      function highlightConvRow(letter) {
+        document.querySelectorAll('#convTableBody tr').forEach(tr => {
+          tr.classList.toggle('is-lit', Boolean(letter) && tr.dataset.convRow === letter);
+        });
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.getElementById('lightThemeBtn').classList.toggle('is-active', state.theme === 'light');
+        document.getElementById('darkThemeBtn').classList.toggle('is-active', state.theme === 'dark');
+      }
+
+      function renderDistribution() {
+        const counts = {};
+        GRADE_TABLE.forEach(g => { counts[g.letter] = 0; });
+        let maxCnt = 0;
+        GUZ_COURSES.forEach(c => {
+          const l = state.grades[c.id];
+          if (l && counts[l] !== undefined) {
+            counts[l]++;
+            if (counts[l] > maxCnt) maxCnt = counts[l];
+          }
+        });
+
+        document.getElementById('distBars').innerHTML = GRADE_TABLE.map(g => {
+          const n = counts[g.letter];
+          const pct = maxCnt > 0 ? Math.max(n > 0 ? 16 : 4, Math.round((n / maxCnt) * 100)) : 4;
+          const cls = n > 0 ? `c-${g.status}` : '';
+          return `
+            <div class="dist-col" title="${g.letter}: ${n} ders">
+              <span class="dist-val">${n > 0 ? n : ''}</span>
+              <div class="dist-bar ${cls}" style="height:${pct}%;"></div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('distLabels').innerHTML = GRADE_TABLE.map(g => `<span>${g.letter}</span>`).join('');
+      }
+
+      function renderGpaTab() {
+        const stats = calculateStats();
+        const unitLabel = state.weightBy === 'kredi' ? 'Kredi' : 'AKTS';
+
+        document.getElementById('semGpaValue').textContent = stats.semGpa.toFixed(2);
+        let standing = 'Not bekleniyor';
+        let bTitle = 'Notlarını seçerek hemen başla';
+        let bDesc = '9 Güz dönemi dersi hazır yüklendi. Harf notunu doğrudan seçebilir veya ikinci sekmeden sınav puanlarını girebilirsin.';
+
+        if (stats.enteredCourses > 0) {
+          if (stats.semGpa >= 3.50) {
+            standing = 'Yüksek Onur (3.50+)';
+            bTitle = 'Harika! Yüksek Onur düzeyindesin.';
+            bDesc = `${stats.enteredCourses} ders üzerinden ${stats.semGpa.toFixed(2)} ortalama ile en üst akademik başarı seviyesindesin.`;
+          } else if (stats.semGpa >= 3.00) {
+            standing = 'Onur Öğrencisi (3.00+)';
+            bTitle = 'Tebrikler! Onur düzeyindesin.';
+            bDesc = `${stats.enteredCourses} ders üzerinden ${stats.semGpa.toFixed(2)} GPA. Yüksek Onur için 3.50 hedeflenebilir.`;
+          } else if (stats.semGpa >= 2.00) {
+            standing = 'Başarılı (2.00+)';
+            bTitle = 'Akademik durumun başarılı.';
+            bDesc = '2.00 geçme barajının üzerindesin. Onur listesi için 3.00 barajını hedefleyebilirsin.';
+          } else {
+            standing = 'Sınamalı (< 2.00)';
+            bTitle = 'Dikkat: Ortalama 2.00 barajının altında.';
+            bDesc = 'Özellikle yüksek AKTS/kredili derslerde not yükseltmek ortalamanı en hızlı şekilde yukarı taşır.';
+          }
+        }
+
+        document.getElementById('semStatusText').textContent = standing;
+        document.getElementById('cgpaValue').textContent = stats.cgpa.toFixed(2);
+
+        const deltaEl = document.getElementById('cgpaDelta');
+        if (stats.hasPrev && stats.enteredCourses > 0) {
+          const diff = stats.cgpa - stats.prevGpaNum;
+          deltaEl.textContent = Math.abs(diff) < 0.005 ? 'Sabit' : (diff > 0 ? `+${diff.toFixed(2)}` : diff.toFixed(2));
+          deltaEl.style.color = diff >= 0 ? 'var(--pass)' : 'var(--fail)';
+          document.getElementById('cgpaSubText').textContent = `Toplam ${stats.totalCumWeight} ${unitLabel}`;
+        } else if (stats.hasPrev) {
+          deltaEl.textContent = '';
+          document.getElementById('cgpaSubText').textContent = `Önceki: ${stats.prevGpaNum.toFixed(2)} (${stats.prevCreditsNum} ${unitLabel})`;
+        } else {
+          deltaEl.textContent = '';
+          document.getElementById('cgpaSubText').textContent = 'Önceki dönem girilmedi';
+        }
+
+        document.getElementById('enteredCountValue').textContent = `${stats.enteredCourses}/9`;
+        document.getElementById('totalLoadText').textContent =
+          stats.enteredCourses > 0
+            ? `${stats.passedCount} geçti · ${stats.condCount} koşullu · ${stats.failCount} kaldı`
+            : '28 AKTS · 21 Kredi';
+
+        // Courses list
+        document.getElementById('gpaCourseList').innerHTML = GUZ_COURSES.map(course => {
+          const letter = state.grades[course.id] || '';
+          const g = getGradeByLetter(letter);
+          const avg = computeCourseAvg(course);
+          const w = getCourseWeight(course);
+          const contrib = g ? (w * g.points).toFixed(2) : '—';
+
+          let stPill = `<span class="status-pill st-idle">Not Girilmedi</span>`;
+          let selCls = '';
+          if (g) {
+            if (g.status === 'pass') { stPill = `<span class="status-pill st-pass">Geçti</span>`; selCls = 'sel-pass'; }
+            else if (g.status === 'cond') { stPill = `<span class="status-pill st-cond">Koşullu</span>`; selCls = 'sel-cond'; }
+            else { stPill = `<span class="status-pill st-fail">Kaldı</span>`; selCls = 'sel-fail'; }
+          }
+
+          const scoreTag = avg.failedByFinal
+            ? `<span class="status-pill st-fail">Final &lt; 50 (Baraj Altı)</span>`
+            : (avg.anyFilled
+              ? `<span class="status-pill" style="background:var(--accent-soft);color:var(--accent);">Ort: ${avg.weightedSum.toFixed(1)}</span>`
+              : '');
+
+          const opts = `<option value="">Seçiniz</option>` + GRADE_TABLE.map(o =>
+            `<option value="${o.letter}" ${o.letter === letter ? 'selected' : ''}>${o.letter} (${o.points.toFixed(2).replace('.', ',')})</option>`
+          ).join('');
+
+          return `
+            <article class="course-row" data-hover-grade="${letter}">
+              <div style="min-width:0;">
+                <div class="course-meta">
+                  <span class="code-tag">${course.code}</span>
+                  ${stPill}
+                  ${scoreTag}
+                </div>
+                <h3 class="course-name">${course.name}</h3>
+                <div class="course-sub">Katsayı: ${g ? g.points.toFixed(2).replace('.', ',') : '—'} · Katkı (${unitLabel}): ${contrib}</div>
+              </div>
+              <div class="course-right">
+                <div class="unit-chip"><span>KREDİ</span><strong>${course.kredi}</strong></div>
+                <div class="unit-chip"><span>AKTS</span><strong>${course.akts}</strong></div>
+                <select aria-label="${course.name} harf notu" data-gpa-grade="${course.id}" class="grade-select ${selCls}">
+                  ${opts}
+                </select>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        document.getElementById('academicBannerTitle').textContent = bTitle;
+        document.getElementById('academicBannerDesc').textContent = bDesc;
+
+        // Target Simulator
+        const targetBox = document.getElementById('targetResultBox');
+        const target = parseFloat(state.targetGpa);
+        const termWeight = GUZ_COURSES.reduce((a, c) => a + getCourseWeight(c), 0);
+        if (isNaN(target) || target < 0 || target > 4) {
+          targetBox.textContent = '0.00 ile 4.00 arasında geçerli bir hedef gir.';
+        } else {
+          const needed = stats.hasPrev
+            ? ((target * (stats.prevCreditsNum + termWeight)) - (stats.prevGpaNum * stats.prevCreditsNum)) / termWeight
+            : target;
+          if (needed <= 0) {
+            targetBox.innerHTML = `<strong>${target.toFixed(2)}</strong> hedefine şimdiden ulaştın.`;
+          } else if (needed > 4.00) {
+            targetBox.innerHTML = `Bu dönem yüküyle <strong>${target.toFixed(2)}</strong> için <strong style="color:var(--fail);">${needed.toFixed(2)}</strong> gerekir (maks. 4.00).`;
+          } else {
+            targetBox.innerHTML = `<strong>${target.toFixed(2)}</strong> GANO hedefi için bu dönem en az <strong style="color:var(--accent);">${needed.toFixed(2)}</strong> GPA yapmalısın.`;
+          }
+        }
+
+        renderDistribution();
+      }
+
+      function renderCourseAvgTab() {
+        document.getElementById('courseAvgList').innerHTML = GUZ_COURSES.map(course => {
+          const avg = computeCourseAvg(course);
+          const cs = state.scores[course.id] || {};
+
+          let pillCls = 'st-idle';
+          let pillText = 'Puan Bekleniyor';
+          let barW = 0;
+          let barColor = 'var(--accent)';
+
+          if (avg.failedByFinal) {
+            pillText = `${avg.weightedSum.toFixed(1)} · FF (Kaldı)`;
+            barW = Math.min(100, avg.weightedSum);
+            pillCls = 'st-fail';
+            barColor = 'var(--fail)';
+          } else if (avg.anyFilled && avg.gradeObj) {
+            const g = avg.gradeObj;
+            pillText = `${avg.weightedSum.toFixed(1)} · ${g.letter} (${g.points.toFixed(2).replace('.', ',')})`;
+            barW = Math.min(100, avg.weightedSum);
+            pillCls = `st-${g.status}`;
+            barColor = g.status === 'pass' ? 'var(--accent)' : (g.status === 'cond' ? 'var(--cond)' : 'var(--fail)');
+          }
+
+          const inputsHtml = course.components.map(comp => {
+            const val = cs[comp.key] !== undefined ? cs[comp.key] : '';
+            return `
+              <div>
+                <label for="score_${course.id}_${comp.key}" class="field-label" style="display:flex;justify-content:space-between;">
+                  <span>${comp.label}</span>
+                  <span style="color:var(--accent);">%${comp.weight}</span>
+                </label>
+                <input id="score_${course.id}_${comp.key}" type="number" min="0" max="100" step="0.5" placeholder="0–100" value="${val}" data-score-course="${course.id}" data-score-key="${comp.key}" class="apple-input" />
+              </div>
+            `;
+          }).join('');
+
+          let foot = `Kredi: ${course.kredi} · AKTS: ${course.akts}`;
+          if (avg.failedByFinal) {
+            foot = `<span style="color:var(--fail);font-weight:600;">&#9888; Final 50 altı: Direkt Kaldı (FF) işaretlendi. Bütünleme / not yükseltme gerekir.</span>`;
+          } else if (avg.allFilled && avg.gradeObj) {
+            foot = `<span style="color:var(--pass);font-weight:600;">&#10003; GPA sekmesine ${avg.gradeObj.letter} olarak aktarıldı</span>`;
+          } else if (avg.neededForCC !== null) {
+            const ccTxt = avg.neededForCC <= 0 ? 'Garanti' : (avg.neededForCC > 100 ? '100+ (imkansız)' : avg.neededForCC);
+            const aaTxt = avg.neededForAA <= 0 ? 'Garanti' : (avg.neededForAA > 100 ? '100+ (imkansız)' : avg.neededForAA);
+            foot = `Final hedefi → CC (60): <strong>${ccTxt}</strong> · AA (90): <strong style="color:var(--accent);">${aaTxt}</strong>`;
+          }
+
+          return `
+            <article class="avg-card">
+              <div style="display:flex;flex-direction:column;gap:14px;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                  <div>
+                    <span class="code-tag">${course.code}</span>
+                    <h3 class="course-name" style="margin-top:2px;">${course.name}</h3>
+                  </div>
+                  <span class="status-pill ${pillCls}" data-course-badge="${course.id}" style="white-space:nowrap;">${pillText}</span>
+                </div>
+                <div class="avg-progress"><div class="avg-progress-fill" data-course-bar="${course.id}" style="width:${barW}%;background:${barColor};"></div></div>
+                <div class="avg-inputs">${inputsHtml}</div>
+              </div>
+              <div class="avg-foot" data-course-footer="${course.id}">${foot}</div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function updateCourseAvgLive(courseId) {
+        const course = GUZ_COURSES.find(c => c.id === courseId);
+        if (!course) return;
+        const avg = computeCourseAvg(course);
+
+        if (avg.failedByFinal) {
+          state.grades[courseId] = 'FF';
+          highlightConvRow('FF');
+        } else if (avg.allFilled && avg.gradeObj) {
+          state.grades[courseId] = avg.gradeObj.letter;
+          highlightConvRow(avg.gradeObj.letter);
+        }
+
+        const badge = document.querySelector(`[data-course-badge="${courseId}"]`);
+        const bar = document.querySelector(`[data-course-bar="${courseId}"]`);
+        const foot = document.querySelector(`[data-course-footer="${courseId}"]`);
+
+        if (badge && bar) {
+          if (avg.failedByFinal) {
+            badge.className = 'status-pill st-fail';
+            badge.textContent = `${avg.weightedSum.toFixed(1)} · FF (Kaldı)`;
+            bar.style.width = `${Math.min(100, avg.weightedSum)}%`;
+            bar.style.background = 'var(--fail)';
+          } else if (avg.anyFilled && avg.gradeObj) {
+            const g = avg.gradeObj;
+            badge.className = `status-pill st-${g.status}`;
+            badge.textContent = `${avg.weightedSum.toFixed(1)} · ${g.letter} (${g.points.toFixed(2).replace('.', ',')})`;
+            bar.style.width = `${Math.min(100, avg.weightedSum)}%`;
+            bar.style.background = g.status === 'pass' ? 'var(--accent)' : (g.status === 'cond' ? 'var(--cond)' : 'var(--fail)');
+          } else {
+            badge.className = 'status-pill st-idle';
+            badge.textContent = 'Puan Bekleniyor';
+            bar.style.width = '0%';
+          }
+        }
+
+        if (foot) {
+          if (avg.failedByFinal) {
+            foot.innerHTML = `<span style="color:var(--fail);font-weight:600;">&#9888; Final 50 altı: Direkt Kaldı (FF) işaretlendi. Bütünleme / not yükseltme gerekir.</span>`;
+          } else if (avg.allFilled && avg.gradeObj) {
+            foot.innerHTML = `<span style="color:var(--pass);font-weight:600;">&#10003; GPA sekmesine ${avg.gradeObj.letter} olarak aktarıldı</span>`;
+          } else if (avg.neededForCC !== null) {
+            const ccTxt = avg.neededForCC <= 0 ? 'Garanti' : (avg.neededForCC > 100 ? '100+ (imkansız)' : avg.neededForCC);
+            const aaTxt = avg.neededForAA <= 0 ? 'Garanti' : (avg.neededForAA > 100 ? '100+ (imkansız)' : avg.neededForAA);
+            foot.innerHTML = `Final hedefi → CC (60): <strong>${ccTxt}</strong> · AA (90): <strong style="color:var(--accent);">${aaTxt}</strong>`;
+          } else {
+            foot.textContent = `Kredi: ${course.kredi} · AKTS: ${course.akts}`;
+          }
+        }
+      }
+
+      function render() {
+        applyTheme();
+
+        document.getElementById('landingView').classList.toggle('is-hidden', state.view !== 'landing');
+        document.getElementById('baharView').classList.toggle('is-hidden', state.view !== 'bahar');
+        document.getElementById('guzView').classList.toggle('is-hidden', state.view !== 'guz');
+        document.getElementById('switchSemesterTopBtn').classList.toggle('is-hidden', state.view === 'landing');
+
+        const crumb = document.getElementById('navCrumb');
+        if (state.view === 'landing') crumb.textContent = '· Dönem Seçimi';
+        else if (state.view === 'bahar') crumb.textContent = '· Bahar Dönemi';
+        else crumb.textContent = state.activeTab === 'gpa' ? '· Güz Dönemi · GPA' : '· Güz Dönemi · Ders Ortalaması';
+
+        if (state.view === 'guz') {
+          document.getElementById('tabGpaBtn').classList.toggle('is-active', state.activeTab === 'gpa');
+          document.getElementById('tabCourseAvgBtn').classList.toggle('is-active', state.activeTab === 'courseAvg');
+          document.getElementById('gpaTabPanel').classList.toggle('is-hidden', state.activeTab !== 'gpa');
+          document.getElementById('courseAvgTabPanel').classList.toggle('is-hidden', state.activeTab !== 'courseAvg');
+
+          document.getElementById('weightAktsBtn').classList.toggle('is-active', state.weightBy === 'akts');
+          document.getElementById('weightKrediBtn').classList.toggle('is-active', state.weightBy === 'kredi');
+
+          document.getElementById('prevGpaInput').value = state.prevGpa;
+          document.getElementById('prevCreditsInput').value = state.prevCredits;
+          document.getElementById('targetGpaInput').value = state.targetGpa;
+
+          if (state.activeTab === 'gpa') renderGpaTab();
+          else renderCourseAvgTab();
+        }
+      }
+
+      function initEvents() {
+        document.getElementById('lightThemeBtn').addEventListener('click', () => {
+          state.theme = 'light';
+          saveState();
+          render();
+        });
+        document.getElementById('darkThemeBtn').addEventListener('click', () => {
+          state.theme = 'dark';
+          saveState();
+          render();
+        });
+
+        document.getElementById('selectGuzBtn').addEventListener('click', () => {
+          state.view = 'guz';
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        document.getElementById('selectBaharBtn').addEventListener('click', () => {
+          state.view = 'bahar';
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        document.getElementById('goHomeBtn').addEventListener('click', () => {
+          state.view = 'landing';
+          render();
+        });
+        document.getElementById('switchSemesterTopBtn').addEventListener('click', () => {
+          state.view = 'landing';
+          render();
+        });
+        document.getElementById('baharBackBtn').addEventListener('click', () => {
+          state.view = 'landing';
+          render();
+        });
+        document.getElementById('baharToGuzBtn').addEventListener('click', () => {
+          state.view = 'guz';
+          render();
+        });
+
+        document.getElementById('toggleSidebarMobileBtn').addEventListener('click', () => {
+          const el = document.getElementById('sidebarTableContent');
+          const hidden = el.classList.toggle('is-hidden');
+          document.getElementById('toggleSidebarMobileBtn').textContent = hidden ? 'Göster' : 'Gizle';
+        });
+
+        document.getElementById('tabGpaBtn').addEventListener('click', () => {
+          state.activeTab = 'gpa';
+          render();
+        });
+        document.getElementById('tabCourseAvgBtn').addEventListener('click', () => {
+          state.activeTab = 'courseAvg';
+          render();
+        });
+        document.getElementById('jumpToAvgTabBtn').addEventListener('click', () => {
+          state.activeTab = 'courseAvg';
+          render();
+        });
+        document.getElementById('sidebarToAvgBtn').addEventListener('click', () => {
+          state.activeTab = 'courseAvg';
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        document.getElementById('goToGpaFromAvgBtn').addEventListener('click', () => {
+          state.activeTab = 'gpa';
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        document.getElementById('weightAktsBtn').addEventListener('click', () => {
+          state.weightBy = 'akts';
+          saveState();
+          render();
+          showToast('GPA ağırlığı AKTS olarak ayarlandı');
+        });
+        document.getElementById('weightKrediBtn').addEventListener('click', () => {
+          state.weightBy = 'kredi';
+          saveState();
+          render();
+          showToast('GPA ağırlığı Kredi olarak ayarlandı');
+        });
+
+        const gpaList = document.getElementById('gpaCourseList');
+        gpaList.addEventListener('change', e => {
+          const cid = e.target.dataset.gpaGrade;
+          if (!cid) return;
+          state.grades[cid] = e.target.value;
+          saveState();
+          renderGpaTab();
+          highlightConvRow(e.target.value);
+        });
+        gpaList.addEventListener('mouseover', e => {
+          const row = e.target.closest('.course-row');
+          if (row) highlightConvRow(row.dataset.hoverGrade || '');
+        });
+        gpaList.addEventListener('mouseleave', () => highlightConvRow(''));
+
+        document.getElementById('courseAvgList').addEventListener('input', e => {
+          const cid = e.target.dataset.scoreCourse;
+          const key = e.target.dataset.scoreKey;
+          if (!cid || !key) return;
+          if (!state.scores[cid]) state.scores[cid] = {};
+          state.scores[cid][key] = e.target.value;
+          updateCourseAvgLive(cid);
+          saveState();
+        });
+
+        document.getElementById('prevGpaInput').addEventListener('input', e => {
+          state.prevGpa = e.target.value;
+          saveState();
+          renderGpaTab();
+        });
+        document.getElementById('prevCreditsInput').addEventListener('input', e => {
+          state.prevCredits = e.target.value;
+          saveState();
+          renderGpaTab();
+        });
+        document.getElementById('targetGpaInput').addEventListener('input', e => {
+          state.targetGpa = e.target.value;
+          saveState();
+          renderGpaTab();
+        });
+        document.querySelectorAll('.preset-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.targetGpa = btn.dataset.target;
+            document.getElementById('targetGpaInput').value = state.targetGpa;
+            saveState();
+            renderGpaTab();
+          });
+        });
+
+        const resetModal = document.getElementById('resetModal');
+        document.getElementById('resetBtn').addEventListener('click', () => resetModal.classList.add('is-open'));
+        document.getElementById('cancelResetBtn').addEventListener('click', () => resetModal.classList.remove('is-open'));
+        resetModal.addEventListener('click', e => {
+          if (e.target === resetModal) resetModal.classList.remove('is-open');
+        });
+        document.getElementById('confirmResetBtn').addEventListener('click', () => {
+          state.grades = {};
+          state.scores = {};
+          state.prevGpa = '';
+          state.prevCredits = '';
+          saveState();
+          resetModal.classList.remove('is-open');
+          render();
+          showToast('Tüm notlar temizlendi');
+        });
+
+        document.getElementById('printBtn').addEventListener('click', () => window.print());
+      }
+
+      loadState();
+      initEvents();
+      render();
+    })();
+  </script>
+</body>
+</html>
